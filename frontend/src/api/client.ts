@@ -4,10 +4,14 @@ import type {
   Budget,
   Category,
   CsvIngestResponse,
+  CsvPreviewResponse,
   DemoSeedResponse,
   HeatmapResponse,
   ImportBatch,
+  MlStatusResponse,
   QuickEntryParsed,
+  ReapplyRulesResponse,
+  RecurringBillsResponse,
   RetrainResponse,
   Rule,
   Transaction,
@@ -54,6 +58,7 @@ export const api = {
   getTrends: (months = 6) => request<TrendsResponse>(`/analytics/trends?months=${months}`),
   getHeatmap: (month: string) =>
     request<HeatmapResponse>(`/analytics/heatmap?month=${encodeURIComponent(month)}`),
+  getRecurring: () => request<RecurringBillsResponse>("/analytics/recurring"),
 
   getTransactions: (params: {
     month?: string;
@@ -77,6 +82,18 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ text }),
     }),
+  createTransaction: (payload: {
+    tx_date: string;
+    amount: number;
+    direction: "debit" | "credit";
+    raw_description: string;
+    category_id?: number | null;
+    notes?: string | null;
+  }) =>
+    request<Transaction>("/transactions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   patchTransactionCategory: (txId: number, categoryId: number, rememberMerchant: boolean) =>
     request<Transaction>(`/transactions/${txId}/category`, {
       method: "PATCH",
@@ -89,10 +106,47 @@ export const api = {
   deleteTransaction: (txId: number) =>
     request<{ status: string }>(`/transactions/${txId}`, { method: "DELETE" }),
 
-  ingestCsv: (file: File, mode: "preview" | "commit") => {
+  previewCsv: (
+    file: File,
+    cols?: {
+      date_col?: string;
+      description_col?: string;
+      amount_col?: string;
+      debit_col?: string;
+      credit_col?: string;
+    }
+  ) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    if (cols?.date_col) fd.append("date_col", cols.date_col);
+    if (cols?.description_col) fd.append("description_col", cols.description_col);
+    if (cols?.amount_col) fd.append("amount_col", cols.amount_col);
+    if (cols?.debit_col) fd.append("debit_col", cols.debit_col);
+    if (cols?.credit_col) fd.append("credit_col", cols.credit_col);
+    return request<CsvPreviewResponse>("/ingest/csv/preview", {
+      method: "POST",
+      body: fd,
+    });
+  },
+  ingestCsv: (
+    file: File,
+    mode: "preview" | "commit",
+    cols?: {
+      date_col?: string;
+      description_col?: string;
+      amount_col?: string;
+      debit_col?: string;
+      credit_col?: string;
+    }
+  ) => {
     const fd = new FormData();
     fd.append("file", file);
     fd.append("mode", mode);
+    if (cols?.date_col) fd.append("date_col", cols.date_col);
+    if (cols?.description_col) fd.append("description_col", cols.description_col);
+    if (cols?.amount_col) fd.append("amount_col", cols.amount_col);
+    if (cols?.debit_col) fd.append("debit_col", cols.debit_col);
+    if (cols?.credit_col) fd.append("credit_col", cols.credit_col);
     return request<CsvIngestResponse>("/ingest/csv", {
       method: "POST",
       body: fd,
@@ -121,8 +175,14 @@ export const api = {
     }),
   deleteRule: (ruleId: number) =>
     request<{ status: string }>(`/rules/${ruleId}`, { method: "DELETE" }),
+  reapplyRules: (scope: "uncategorized" | "all_non_manual" = "uncategorized") =>
+    request<ReapplyRulesResponse>("/rules/reapply", {
+      method: "POST",
+      body: JSON.stringify({ scope }),
+    }),
 
   retrainMl: () => request<RetrainResponse>("/ml/retrain", { method: "POST" }),
+  getMlStatus: () => request<MlStatusResponse>("/ml/status"),
 
   getAlerts: () => request<AnomalyAlert[]>("/alerts"),
   patchAlert: (alertId: number, status: "unread" | "acknowledged" | "marked_normal") =>

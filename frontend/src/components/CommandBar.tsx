@@ -14,6 +14,7 @@ interface CommandBarProps {
   onQuickLogged: () => void;
   onJumpToImport: () => void;
   onJumpToAlerts: () => void;
+  onOpenManualTx: () => void;
   activeTab: ActiveTab;
 }
 
@@ -26,6 +27,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
   onQuickLogged,
   onJumpToImport,
   onJumpToAlerts,
+  onOpenManualTx,
 }) => {
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<QuickEntryParsed | null>(null);
@@ -132,14 +134,24 @@ export const CommandBar: React.FC<CommandBarProps> = ({
               Quick Add
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={onJumpToImport}
-              className="px-4 py-2 rounded-full bg-[#0C1B18] hover:bg-[#152C27] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition"
-            >
-              <UploadCloud className="w-3.5 h-3.5 text-[#10B981]" />
-              Import CSV
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={onOpenManualTx}
+                className="warm-pill px-3.5 py-2 text-xs font-semibold text-[#0C1B18] dark:text-slate-100 hover:bg-white flex items-center gap-1.5 transition"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#0D9488]" />
+                <span className="hidden sm:inline">New Transaction</span>
+              </button>
+              <button
+                type="button"
+                onClick={onJumpToImport}
+                className="px-4 py-2 rounded-full bg-[#0C1B18] hover:bg-[#152C27] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition"
+              >
+                <UploadCloud className="w-3.5 h-3.5 text-[#10B981]" />
+                Import CSV
+              </button>
+            </>
           )}
 
           {/* Compact Export Pill */}

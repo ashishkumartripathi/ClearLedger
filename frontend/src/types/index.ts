@@ -75,6 +75,15 @@ export interface CsvIngestResponse {
   alerts_created: number;
   batch: ImportBatch | null;
   detected_columns: Record<string, string | null>;
+  headers: string[];
+  preview_rows: CsvPreviewRow[];
+}
+
+export interface CsvPreviewResponse {
+  filename: string;
+  rows_total: number;
+  headers: string[];
+  detected_columns: Record<string, string | null>;
   preview_rows: CsvPreviewRow[];
 }
 
@@ -131,6 +140,8 @@ export interface AnalyticsSummary {
   days_in_month: number;
   days_remaining: number;
   needs_review_count: number;
+  needs_review_month_count: number;
+  needs_review_total_count: number;
   unread_alerts_count: number;
   categories: CategoryBudgetStatus[];
 }
@@ -184,6 +195,31 @@ export interface RetrainResponse {
   classes_count: number;
   model_type: string;
   artifact_path: string | null;
+}
+
+export interface MlStatusResponse {
+  trained: boolean;
+  samples: number;
+  classes: number;
+  last_trained_at: string | null;
+}
+
+export interface ReapplyRulesResponse {
+  updated_count: number;
+}
+
+export interface RecurringItem {
+  merchant: string;
+  category_name: string;
+  avg_amount: number;
+  cadence_days: number;
+  next_expected_date: string;
+  occurrences: number;
+}
+
+export interface RecurringBillsResponse {
+  items: RecurringItem[];
+  monthly_commitment_total: number;
 }
 
 export interface DemoSeedResponse {

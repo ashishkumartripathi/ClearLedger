@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { AlertTriangle, BrainCircuit, Check, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { AlertTriangle, BrainCircuit, Check, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
 import { api, formatMoney } from "../api/client";
-import type { AnomalyAlert, Category, RetrainResponse, Rule } from "../types";
+import type { AnomalyAlert, Category, MlStatusResponse, RetrainResponse, Rule } from "../types";
 
 interface CalmAlertsFeedProps {
   alerts: AnomalyAlert[];
@@ -136,6 +136,7 @@ interface RulesAndAlertsPanelProps {
   rules: Rule[];
   alerts: AnomalyAlert[];
   categories: Category[];
+  mlStatus: MlStatusResponse | null;
   currency: string;
   onRefresh: () => void;
 }
@@ -144,6 +145,7 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
   rules,
   alerts,
   categories,
+  mlStatus,
   currency,
   onRefresh,
 }) => {
@@ -152,6 +154,8 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
   const [matchType, setMatchType] = useState<"contains" | "exact" | "regex">("contains");
   const [retrainInfo, setRetrainInfo] = useState<RetrainResponse | null>(null);
   const [retraining, setRetraining] = useState(false);
+  const [reapplying, setReapplying] = useState(false);
+  const [reapplyMsg, setReapplyMsg] = useState<string | null>(null);
 
   const handleAddRule = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,8 +186,21 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
     try {
       const res = await api.retrainMl();
       setRetrainInfo(res);
+      onRefresh();
     } finally {
       setRetraining(false);
+    }
+  };
+
+  const handleReapply = async () => {
+    setReapplying(true);
+    setReapplyMsg(null);
+    try {
+      const res = await api.reapplyRules("uncategorized");
+      setReapplyMsg(`Re-applied Tier-1 rules: updated ${res.updated_count} transaction(s).`);
+      onRefresh();
+    } finally {
+      setReapplying(false);
     }
   };
 
@@ -202,16 +219,46 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
               Deterministic rules evaluated before heuristics & calibrated ML
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleRetrain}
-            disabled={retraining}
-            className="warm-pill px-3.5 py-1.5 hover:bg-white text-xs font-semibold text-[#0C1B18] dark:text-slate-100 flex items-center gap-1.5 transition"
-          >
-            <BrainCircuit className="w-3.5 h-3.5 text-[#0D9488]" />
-            {retraining ? "Training..." : "Retrain ML"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {mlStatus && (
+              <span
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums ${
+                  mlStatus.trained
+                    ? "bg-[#DFF3EC] text-[#0F766E]"
+                    : "bg-[#FEF0D8] text-[#B45309]"
+                }`}
+              >
+                {mlStatus.trained
+                  ? `ML Active · ${mlStatus.samples} samples`
+                  : `ML Untrained · ${mlStatus.samples} samples`}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleReapply}
+              disabled={reapplying}
+              className="warm-pill px-3 py-1.5 hover:bg-white text-xs font-semibold text-[#0C1B18] dark:text-slate-100 flex items-center gap-1.5 transition"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-[#D97706] ${reapplying ? "animate-spin" : ""}`} />
+              Re-apply Rules
+            </button>
+            <button
+              type="button"
+              onClick={handleRetrain}
+              disabled={retraining}
+              className="warm-pill px-3 py-1.5 hover:bg-white text-xs font-semibold text-[#0C1B18] dark:text-slate-100 flex items-center gap-1.5 transition"
+            >
+              <BrainCircuit className="w-3.5 h-3.5 text-[#0D9488]" />
+              {retraining ? "Training..." : "Retrain ML"}
+            </button>
+          </div>
         </div>
+
+        {reapplyMsg && (
+          <div className="p-3 rounded-2xl bg-[#FEF0D8] text-[11px] font-semibold text-[#B45309]">
+            {reapplyMsg}
+          </div>
+        )}
 
         {retrainInfo && (
           <div className="p-3 rounded-2xl bg-[#DFF3EC] text-[11px] text-[#0F766E]">

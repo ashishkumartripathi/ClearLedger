@@ -23,6 +23,7 @@ interface SidebarRailProps {
   onSeedDemo: () => void;
   onResetDemo: () => void;
   busyDemo: boolean;
+  onNavigateHome?: () => void;
 }
 
 export const SidebarRail: React.FC<SidebarRailProps> = ({
@@ -35,6 +36,7 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
   onSeedDemo,
   onResetDemo,
   busyDemo,
+  onNavigateHome,
 }) => {
   const navItems: {
     id: ActiveTab;
@@ -62,12 +64,12 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
     <>
       {/* Desktop Slim Deep Forest Left Rail */}
       <aside className="hidden md:flex md:flex-col md:items-center md:justify-between w-20 shrink-0 bg-[#0C1B18] text-white py-6 px-2 sticky top-0 h-screen z-40 shadow-[8px_0_30px_-10px_rgba(12,27,24,0.32)]">
-        {/* Top Monogram */}
+        {/* Top Monogram (Returns to / Landing Page) */}
         <button
           type="button"
-          onClick={() => onChange("overview")}
+          onClick={() => (onNavigateHome ? onNavigateHome() : onChange("overview"))}
           className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#0D9488] to-[#10B981] text-white flex items-center justify-center font-extrabold text-sm tracking-tight shadow-[0_8px_22px_-4px_rgba(16,185,129,0.5)] hover:scale-105 transition"
-          title="ClearLedger Home"
+          title="Back to ClearLedger Home"
         >
           CL
         </button>

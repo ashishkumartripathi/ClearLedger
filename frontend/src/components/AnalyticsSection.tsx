@@ -11,14 +11,20 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Sliders, Sparkles } from "lucide-react";
+import { Repeat, Sliders, Sparkles } from "lucide-react";
 import { formatMoney } from "../api/client";
-import type { AnalyticsSummary, HeatmapResponse, TrendsResponse } from "../types";
+import type {
+  AnalyticsSummary,
+  HeatmapResponse,
+  RecurringBillsResponse,
+  TrendsResponse,
+} from "../types";
 
 interface AnalyticsSectionProps {
   summary: AnalyticsSummary | null;
   trends: TrendsResponse | null;
   heatmap: HeatmapResponse | null;
+  recurring: RecurringBillsResponse | null;
   selectedCategoryId: number | null;
   onSelectCategory: (catId: number | null) => void;
 }
@@ -49,6 +55,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
   summary,
   trends,
   heatmap,
+  recurring,
   selectedCategoryId,
   onSelectCategory,
 }) => {
@@ -59,6 +66,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
     const strict = summary.categories.filter(
       (c) =>
         c.spent > 0 &&
+        c.slug !== "uncategorized" &&
         c.slug !== "housing" &&
         c.slug !== "income" &&
         c.slug !== "utilities"
@@ -67,7 +75,11 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
       strict.length > 0
         ? strict
         : summary.categories.filter(
-            (c) => c.spent > 0 && c.slug !== "housing" && c.slug !== "income"
+            (c) =>
+              c.spent > 0 &&
+              c.slug !== "uncategorized" &&
+              c.slug !== "housing" &&
+              c.slug !== "income"
           );
     return list.slice(0, 3);
   }, [summary]);
@@ -382,6 +394,54 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
             </strong>
           </div>
         </div>
+      </div>
+
+      {/* 5. Recurring Bills & Subscriptions */}
+      <div className="warm-card p-6 lg:col-span-2 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white flex items-center gap-1.5">
+              <Repeat className="w-4 h-4 text-[#0D9488]" />
+              Detected Recurring Bills & Subscriptions
+            </h3>
+            <p className="text-xs text-[#5C6F68]">
+              Auto-detected ~25–35 day cadence with ≤ 5% variance (suppressed from spend-spike alerts)
+            </p>
+          </div>
+          <div className="px-3.5 py-1.5 rounded-full bg-[#DFF3EC] text-[#0F766E] text-xs font-bold tabular-nums">
+            Fixed Monthly Commitment: {formatMoney(recurring?.monthly_commitment_total ?? 0, currency)}
+          </div>
+        </div>
+
+        {!recurring || recurring.items.length === 0 ? (
+          <div className="py-6 text-center text-xs text-[#5C6F68]">
+            No recurring monthly bills detected yet (requires ≥ 2 monthly occurrences).
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {recurring.items.map((item) => (
+              <div
+                key={item.merchant}
+                className="rounded-2xl bg-white/85 dark:bg-slate-950/40 p-4 shadow-sm flex items-center justify-between gap-3 text-xs"
+              >
+                <div className="min-w-0">
+                  <div className="font-bold text-[#0C1B18] dark:text-white truncate">
+                    {item.merchant}
+                  </div>
+                  <div className="text-[11px] text-[#5C6F68] mt-0.5">
+                    {item.category_name} · Every ~{item.cadence_days}d
+                  </div>
+                  <div className="text-[11px] text-[#0F766E] mt-0.5 tabular-nums">
+                    Next: {item.next_expected_date}
+                  </div>
+                </div>
+                <div className="text-sm font-extrabold tabular-nums text-[#0C1B18] dark:text-white shrink-0">
+                  {formatMoney(item.avg_amount, currency)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

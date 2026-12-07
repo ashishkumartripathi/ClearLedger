@@ -6,6 +6,7 @@ import { BudgetsModal } from "../components/BudgetsModal";
 import { CommandBar } from "../components/CommandBar";
 import { CsvImportPanel } from "../components/CsvImportPanel";
 import { LedgerTable } from "../components/LedgerTable";
+import { ManualTxModal } from "../components/ManualTxModal";
 import { OverviewBento } from "../components/OverviewBento";
 import { RulesAndAlertsPanel } from "../components/RulesAndAlertsPanel";
 import { SidebarRail, type ActiveTab } from "../components/SidebarRail";
@@ -16,6 +17,8 @@ import type {
   Category,
   HeatmapResponse,
   ImportBatch,
+  MlStatusResponse,
+  RecurringBillsResponse,
   Rule,
   Transaction,
   TrendsResponse,
@@ -35,7 +38,11 @@ const TAB_TITLES: Record<ActiveTab, string> = {
   import_rules: "Import & Rules",
 };
 
-export const Dashboard: React.FC = () => {
+interface DashboardProps {
+  onNavigate?: (path: string) => void;
+}
+
+export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [month, setMonth] = useState<string>(currentYearMonth);
   const [dark, setDark] = useState<boolean>(() => localStorage.getItem("cl_theme") === "dark");
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
@@ -45,6 +52,8 @@ export const Dashboard: React.FC = () => {
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
   const [trends, setTrends] = useState<TrendsResponse | null>(null);
   const [heatmap, setHeatmap] = useState<HeatmapResponse | null>(null);
+  const [recurring, setRecurring] = useState<RecurringBillsResponse | null>(null);
+  const [mlStatus, setMlStatus] = useState<MlStatusResponse | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [batches, setBatches] = useState<ImportBatch[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
@@ -54,6 +63,7 @@ export const Dashboard: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [onlyNeedsReview, setOnlyNeedsReview] = useState<boolean>(false);
   const [budgetsOpen, setBudgetsOpen] = useState<boolean>(false);
+  const [manualTxOpen, setManualTxOpen] = useState<boolean>(false);
   const [busyDemo, setBusyDemo] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -71,12 +81,14 @@ export const Dashboard: React.FC = () => {
   const refreshAll = useCallback(async () => {
     try {
       setLoadError(null);
-      const [cats, budgs, sum, trd, hm, txs, bts, rls, alts] = await Promise.all([
+      const [cats, budgs, sum, trd, hm, rec, mls, txs, bts, rls, alts] = await Promise.all([
         api.getCategories(),
         api.getBudgets(),
         api.getSummary(month),
         api.getTrends(6),
         api.getHeatmap(month),
+        api.getRecurring(),
+        api.getMlStatus(),
         api.getTransactions({
           month,
           category_id: selectedCategoryId,
@@ -92,6 +104,8 @@ export const Dashboard: React.FC = () => {
       setSummary(sum);
       setTrends(trd);
       setHeatmap(hm);
+      setRecurring(rec);
+      setMlStatus(mls);
       setTransactions(txs);
       setBatches(bts);
       setRules(rls);
@@ -189,6 +203,7 @@ export const Dashboard: React.FC = () => {
         onSeedDemo={handleSeedDemo}
         onResetDemo={handleResetDemo}
         busyDemo={busyDemo}
+        onNavigateHome={onNavigate ? () => onNavigate("/") : undefined}
       />
 
       {/* Main Fluid Workspace */}
@@ -202,6 +217,7 @@ export const Dashboard: React.FC = () => {
           onQuickLogged={() => void refreshAll()}
           onJumpToImport={() => setActiveTab("import_rules")}
           onJumpToAlerts={() => setActiveTab("import_rules")}
+          onOpenManualTx={() => setManualTxOpen(true)}
           activeTab={activeTab}
         />
 
@@ -246,6 +262,7 @@ export const Dashboard: React.FC = () => {
                 summary={summary}
                 trends={trends}
                 heatmap={heatmap}
+                recurring={recurring}
                 selectedCategoryId={selectedCategoryId}
                 onSelectCategory={handleCategoryBarSelect}
               />
@@ -295,6 +312,7 @@ export const Dashboard: React.FC = () => {
                 rules={rules}
                 alerts={alerts}
                 categories={categories}
+                mlStatus={mlStatus}
                 currency={currency}
                 onRefresh={() => void refreshAll()}
               />
@@ -310,6 +328,15 @@ export const Dashboard: React.FC = () => {
           budgets={budgets}
           onClose={() => setBudgetsOpen(false)}
           onSaved={() => void refreshAll()}
+        />
+      )}
+
+      {manualTxOpen && (
+        <ManualTxModal
+          open={manualTxOpen}
+          categories={categories}
+          onClose={() => setManualTxOpen(false)}
+          onCreated={() => void refreshAll()}
         />
       )}
     </div>
