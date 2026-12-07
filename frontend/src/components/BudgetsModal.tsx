@@ -50,23 +50,30 @@ export const BudgetsModal: React.FC<BudgetsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+    <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="glass-card w-full max-w-md p-6 space-y-4 bg-white/85 dark:bg-slate-900/90">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Monthly Category Budgets
           </h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-700">
+          <button
+            type="button"
+            onClick={onClose}
+            className="glass-pill p-1 text-slate-400 hover:text-slate-700"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-3">
-          <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
             {editableCats.map((c) => (
               <div key={c.id} className="flex items-center justify-between gap-3 text-xs">
                 <label className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c.color_hex }} />
+                  <span
+                    className="w-2.5 h-2.5 rounded-full"
+                    style={{ backgroundColor: c.color_hex }}
+                  />
                   {c.name}
                 </label>
                 <input
@@ -78,24 +85,24 @@ export const BudgetsModal: React.FC<BudgetsModalProps> = ({
                     setLimits((prev) => ({ ...prev, [c.id]: e.target.value }))
                   }
                   placeholder="0"
-                  className="w-28 px-2.5 py-1.5 text-right tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  className="w-28 px-3 py-1.5 text-right tabular-nums rounded-full border border-white/80 dark:border-white/10 bg-white/75 dark:bg-slate-950/60 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
                 />
               </div>
             ))}
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex justify-end gap-2 pt-3 border-t border-white/60 dark:border-white/10">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700"
+              className="glass-pill px-4 py-1.5 text-xs font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-3 py-1.5 text-xs rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-medium"
+              className="px-4 py-1.5 text-xs rounded-full bg-gradient-to-r from-indigo-600 to-teal-500 text-white font-semibold shadow-sm"
             >
               {saving ? "Saving..." : "Save Budgets"}
             </button>

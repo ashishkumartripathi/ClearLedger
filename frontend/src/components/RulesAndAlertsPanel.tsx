@@ -3,6 +3,138 @@ import { AlertTriangle, BrainCircuit, Check, Plus, ShieldAlert, Trash2 } from "l
 import { api, formatMoney } from "../api/client";
 import type { AnomalyAlert, Category, RetrainResponse, Rule } from "../types";
 
+interface CalmAlertsFeedProps {
+  alerts: AnomalyAlert[];
+  currency: string;
+  onRefresh: () => void;
+  limit?: number;
+  title?: string;
+}
+
+export const CalmAlertsFeed: React.FC<CalmAlertsFeedProps> = ({
+  alerts,
+  currency,
+  onRefresh,
+  limit,
+  title = "Calm Informational Alerts",
+}) => {
+  const visible = limit ? alerts.slice(0, limit) : alerts;
+  const unreadCount = alerts.filter((a) => a.status === "unread").length;
+
+  const handleAlertStatus = async (id: number, status: "acknowledged" | "marked_normal") => {
+    await api.patchAlert(id, status);
+    onRefresh();
+  };
+
+  return (
+    <div className="glass-card p-5 space-y-3.5">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <span className="p-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-400/25">
+              <ShieldAlert className="w-4 h-4" />
+            </span>
+            {title} ({unreadCount} unread)
+          </h3>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            Informational notice based on your own transaction history — not financial advice.
+          </p>
+        </div>
+      </div>
+
+      {visible.length === 0 ? (
+        <div className="py-8 text-center text-xs text-slate-400">
+          No unusual spending notices detected in your history.
+        </div>
+      ) : (
+        <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+          {visible.map((a) => {
+            const baseline = a.baseline_metric ?? 0;
+            const maxBar = Math.max(a.tx_amount, baseline, 1);
+            const txPct = Math.round((a.tx_amount / maxBar) * 100);
+            const basePct = Math.round((baseline / maxBar) * 100);
+
+            return (
+              <div
+                key={a.id}
+                className={`rounded-2xl border p-3.5 text-xs space-y-2.5 backdrop-blur-xl transition ${
+                  a.status === "unread"
+                    ? "bg-amber-50/60 dark:bg-amber-950/25 border-amber-200/70 dark:border-amber-700/40 shadow-sm"
+                    : "bg-white/45 dark:bg-slate-950/35 border-white/70 dark:border-white/10 opacity-75"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                    <span>{a.clean_merchant}</span>
+                    <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-400/20">
+                      {a.alert_type.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                  <span className="font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                    {formatMoney(a.tx_amount, currency)}
+                  </span>
+                </div>
+
+                {/* Rounded Gradient Comparison Bar */}
+                {baseline > 0 && (
+                  <div className="space-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-2">
+                      <span className="w-24 shrink-0">This Tx</span>
+                      <div className="flex-1 h-2 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500"
+                          style={{ width: `${txPct}%` }}
+                        />
+                      </div>
+                      <span className="w-20 text-right tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                        {formatMoney(a.tx_amount, currency)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-24 shrink-0">Your Baseline</span>
+                      <div className="flex-1 h-2 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-slate-400 to-indigo-400"
+                          style={{ width: `${basePct}%` }}
+                        />
+                      </div>
+                      <span className="w-20 text-right tabular-nums">
+                        {formatMoney(baseline, currency)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{a.message}</p>
+
+                {a.status === "unread" && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleAlertStatus(a.id, "acknowledged")}
+                      className="px-3 py-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold flex items-center gap-1 shadow-sm hover:opacity-90 transition"
+                    >
+                      <Check className="w-3 h-3" /> Got it
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAlertStatus(a.id, "marked_normal")}
+                      className="glass-pill px-3 py-1 hover:bg-white dark:hover:bg-slate-800 font-medium transition"
+                    >
+                      Normal for me
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 interface RulesAndAlertsPanelProps {
   rules: Rule[];
   alerts: AnomalyAlert[];
@@ -58,110 +190,12 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
     }
   };
 
-  const handleAlertStatus = async (id: number, status: "acknowledged" | "marked_normal") => {
-    await api.patchAlert(id, status);
-    onRefresh();
-  };
-
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      {/* Calm Alerts Panel */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-              <ShieldAlert className="w-4 h-4 text-amber-500" />
-              Calm Informational Alerts ({alerts.filter((a) => a.status === "unread").length} unread)
-            </h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Informational notice based on your own transaction history — not financial advice.
-            </p>
-          </div>
-        </div>
-
-        {alerts.length === 0 ? (
-          <div className="py-10 text-center text-xs text-slate-400">
-            No unusual spending notices detected in your history.
-          </div>
-        ) : (
-          <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-            {alerts.map((a) => {
-              const baseline = a.baseline_metric ?? 0;
-              const maxBar = Math.max(a.tx_amount, baseline, 1);
-              const txPct = Math.round((a.tx_amount / maxBar) * 100);
-              const basePct = Math.round((baseline / maxBar) * 100);
-
-              return (
-                <div
-                  key={a.id}
-                  className={`rounded-lg border p-3 text-xs space-y-2 ${
-                    a.status === "unread"
-                      ? "border-amber-300 dark:border-amber-700 bg-amber-50/40 dark:bg-amber-950/20"
-                      : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 opacity-75"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-                      <span>{a.clean_merchant}</span>
-                      <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        {a.alert_type.replace(/_/g, " ")}
-                      </span>
-                    </div>
-                    <span className="font-semibold tabular-nums">
-                      {formatMoney(a.tx_amount, currency)}
-                    </span>
-                  </div>
-
-                  {/* Visual Comparison Bar: This Transaction vs Your Median */}
-                  {baseline > 0 && (
-                    <div className="space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      <div className="flex items-center gap-2">
-                        <span className="w-24 shrink-0">This Tx</span>
-                        <div className="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                          <div className="h-full bg-amber-500 rounded-full" style={{ width: `${txPct}%` }} />
-                        </div>
-                        <span className="w-20 text-right tabular-nums">{formatMoney(a.tx_amount, currency)}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="w-24 shrink-0">Your Baseline</span>
-                        <div className="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                          <div className="h-full bg-slate-500 rounded-full" style={{ width: `${basePct}%` }} />
-                        </div>
-                        <span className="w-20 text-right tabular-nums">{formatMoney(baseline, currency)}</span>
-                      </div>
-                    </div>
-                  )}
-
-                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{a.message}</p>
-
-                  {a.status === "unread" && (
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => handleAlertStatus(a.id, "acknowledged")}
-                        className="px-2.5 py-1 rounded bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-medium flex items-center gap-1"
-                      >
-                        <Check className="w-3 h-3" /> Got it
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleAlertStatus(a.id, "marked_normal")}
-                        className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"
-                      >
-                        Normal for me
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+    <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <CalmAlertsFeed alerts={alerts} currency={currency} onRefresh={onRefresh} />
 
       {/* Transparent Rules Manager + ML Retrain */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+      <div className="glass-card p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -175,15 +209,15 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
             type="button"
             onClick={handleRetrain}
             disabled={retraining}
-            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5"
+            className="glass-pill px-3 py-1.5 hover:bg-white/90 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 transition"
           >
-            <BrainCircuit className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <BrainCircuit className="w-3.5 h-3.5 text-emerald-500" />
             {retraining ? "Training..." : "Retrain ML"}
           </button>
         </div>
 
         {retrainInfo && (
-          <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300">
+          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11px] text-emerald-800 dark:text-emerald-300">
             ML status: <strong>{retrainInfo.status}</strong> · {retrainInfo.model_type} ·{" "}
             {retrainInfo.samples_used} samples across {retrainInfo.classes_count} categories
           </div>
@@ -193,7 +227,7 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
           <select
             value={matchType}
             onChange={(e) => setMatchType(e.target.value as "contains" | "exact" | "regex")}
-            className="px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+            className="px-2.5 py-1.5 text-xs rounded-full border border-white/80 dark:border-white/10 bg-white/70 dark:bg-slate-950/60"
           >
             <option value="contains">Contains</option>
             <option value="exact">Exact</option>
@@ -204,12 +238,12 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             placeholder="Merchant pattern (e.g. blue tokai)"
-            className="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+            className="flex-1 min-w-[140px] px-3 py-1.5 text-xs rounded-full border border-white/80 dark:border-white/10 bg-white/70 dark:bg-slate-950/60 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
           />
           <select
             value={targetCatId}
             onChange={(e) => setTargetCatId(Number(e.target.value))}
-            className="px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+            className="px-2.5 py-1.5 text-xs rounded-full border border-white/80 dark:border-white/10 bg-white/70 dark:bg-slate-950/60"
           >
             {categories
               .filter((c) => c.slug !== "uncategorized")
@@ -221,13 +255,13 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
           </select>
           <button
             type="submit"
-            className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium flex items-center gap-1"
+            className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-teal-500 text-white text-xs font-semibold flex items-center gap-1 shadow-sm hover:brightness-105 transition"
           >
             <Plus className="w-3.5 h-3.5" /> Add
           </button>
         </form>
 
-        <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+        <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
           {rules.length === 0 ? (
             <div className="py-8 text-center text-xs text-slate-400">
               No custom rules yet.
@@ -236,30 +270,31 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
             rules.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center justify-between gap-2 p-2 rounded-lg border border-slate-100 dark:border-slate-800 text-xs"
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-white/80 dark:border-white/10 bg-white/55 dark:bg-slate-950/40 text-xs"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <input
                     type="checkbox"
                     checked={r.is_active}
                     onChange={() => handleToggleRule(r)}
+                    className="accent-indigo-600"
                   />
                   <span className="font-mono text-slate-800 dark:text-slate-200 truncate">
                     [{r.match_type}] "{r.pattern}"
                   </span>
                   <span className="text-slate-400">→</span>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
+                  <span className="font-semibold text-indigo-700 dark:text-indigo-300">
                     {r.target_category_name}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[11px] text-slate-400 tabular-nums">
+                  <span className="text-[11px] text-slate-500 tabular-nums">
                     {r.hit_count} hits
                   </span>
                   <button
                     type="button"
                     onClick={() => handleDeleteRule(r.id)}
-                    className="p-1 text-slate-400 hover:text-rose-600"
+                    className="p-1 text-slate-400 hover:text-rose-600 rounded-full hover:bg-rose-500/10"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
