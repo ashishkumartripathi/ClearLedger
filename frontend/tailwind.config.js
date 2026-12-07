@@ -5,6 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        serif: ['"Cormorant Garamond"', "Georgia", "serif"],
         sans: ['"Plus Jakarta Sans"', "Inter", "system-ui", "-apple-system", "sans-serif"],
         mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },

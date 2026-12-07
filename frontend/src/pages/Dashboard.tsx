@@ -44,7 +44,6 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [month, setMonth] = useState<string>(currentYearMonth);
-  const [dark, setDark] = useState<boolean>(() => localStorage.getItem("cl_theme") === "dark");
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -66,17 +65,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [manualTxOpen, setManualTxOpen] = useState<boolean>(false);
   const [busyDemo, setBusyDemo] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (dark) {
-      root.classList.add("dark");
-      localStorage.setItem("cl_theme", "dark");
-    } else {
-      root.classList.remove("dark");
-      localStorage.setItem("cl_theme", "light");
-    }
-  }, [dark]);
 
   const refreshAll = useCallback(async () => {
     try {
@@ -166,40 +154,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const unreadAlertsCount = summary?.unread_alerts_count ?? 0;
 
   return (
-    <div className="relative min-h-screen flex bg-[#EFF3F0] dark:bg-slate-950 text-[#0C1B18] dark:text-slate-100">
-      {/* Subtle Multi-Tone Ambient Mesh Backdrop */}
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        {/* Top-left: Soft Viridian/Teal */}
-        <div
-          className="animate-aurora-a absolute -top-28 -left-20 w-[580px] h-[580px] rounded-full blur-3xl opacity-100 dark:opacity-25"
-          style={{
-            background: "radial-gradient(circle, rgba(13, 148, 136, 0.11) 0%, transparent 70%)",
-          }}
-        />
-        {/* Top-right: Champagne Amber */}
-        <div
-          className="animate-aurora-b absolute top-1/4 -right-24 w-[540px] h-[540px] rounded-full blur-3xl opacity-100 dark:opacity-20"
-          style={{
-            background: "radial-gradient(circle, rgba(217, 119, 6, 0.08) 0%, transparent 70%)",
-          }}
-        />
-        {/* Bottom-center: Cool Slate-Mint */}
-        <div
-          className="animate-aurora-c absolute -bottom-32 left-1/3 w-[620px] h-[480px] rounded-full blur-3xl opacity-100 dark:opacity-20"
-          style={{
-            background: "radial-gradient(circle, rgba(16, 185, 129, 0.09) 0%, transparent 75%)",
-          }}
-        />
-      </div>
+    <div className="relative min-h-screen flex bg-[#030303] text-[#F5F5F5]">
+      {/* Velvet Matte Black Studio Canvas (#131313 top-center -> #030303 edges) */}
+      <div
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 55% at 50% 0%, #131313 0%, #0A0A0A 52%, #030303 100%)",
+        }}
+      />
 
-      {/* Slim Midnight Left Sidebar */}
+      {/* Slim Obsidian Left Sidebar */}
       <SidebarRail
         activeTab={activeTab}
         onChange={setActiveTab}
         needsReviewCount={needsReviewCount}
         unreadAlertsCount={unreadAlertsCount}
-        dark={dark}
-        onToggleDark={() => setDark((d) => !d)}
         onSeedDemo={handleSeedDemo}
         onResetDemo={handleResetDemo}
         busyDemo={busyDemo}
@@ -222,7 +192,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         />
 
         {loadError && (
-          <div className="warm-card border-[#E85A4F]/40 bg-[#FCE6E2]/70 p-3.5 text-xs text-[#E85A4F] font-medium">
+          <div className="noir-card border-[#EFD395]/30 bg-[#1A1916] p-3.5 text-xs text-[#EFD395] font-medium">
             Backend connection issue: {loadError}
           </div>
         )}

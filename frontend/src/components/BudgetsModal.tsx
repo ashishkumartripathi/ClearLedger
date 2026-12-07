@@ -50,16 +50,16 @@ export const BudgetsModal: React.FC<BudgetsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0C1B18]/40 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="warm-card w-full max-w-md p-6 space-y-4 bg-[#FBFCFB]/95 dark:bg-slate-900/95">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="w-full max-w-md p-6 space-y-4 rounded-[24px] bg-[#141414] border border-[#2B2B2B] shadow-2xl text-[#F5F5F5]">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white">
+          <h3 className="text-sm font-semibold text-[#F5F5F5]">
             Monthly Category Budgets
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="warm-pill p-1.5 text-[#5C6F68] hover:text-[#0C1B18]"
+            className="p-1.5 rounded-full border border-[#2B2B2B] text-[#A4A4A4] hover:border-[#EFD395] hover:text-[#EFD395]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -69,13 +69,7 @@ export const BudgetsModal: React.FC<BudgetsModalProps> = ({
           <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
             {editableCats.map((c) => (
               <div key={c.id} className="flex items-center justify-between gap-3 text-xs">
-                <label className="flex items-center gap-2 font-semibold text-[#0C1B18] dark:text-slate-200">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: c.color_hex }}
-                  />
-                  {c.name}
-                </label>
+                <label className="font-medium text-[#D1D1D1]">{c.name}</label>
                 <input
                   type="number"
                   min={0}
@@ -85,24 +79,24 @@ export const BudgetsModal: React.FC<BudgetsModalProps> = ({
                     setLimits((prev) => ({ ...prev, [c.id]: e.target.value }))
                   }
                   placeholder="0"
-                  className="w-28 px-3 py-1.5 text-right tabular-nums rounded-full border border-[#C7D3CC]/80 dark:border-white/10 bg-white dark:bg-slate-950/60 focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35"
+                  className="w-28 px-3 py-1.5 text-right tabular-nums rounded-full border border-[#2B2B2B] bg-[#0B0B0B] text-[#F5F5F5] focus:outline-none focus:border-[#EFD395]"
                 />
               </div>
             ))}
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#C7D3CC]/50 dark:border-white/10">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#262625]">
             <button
               type="button"
               onClick={onClose}
-              className="warm-pill px-4 py-1.5 text-xs font-semibold text-[#0C1B18]"
+              className="px-4 py-1.5 rounded-full border border-[#2B2B2B] text-xs font-medium text-[#D1D1D1]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-1.5 text-xs rounded-full bg-[#0C1B18] hover:bg-[#152C27] text-white font-semibold shadow-sm"
+              className="px-4 py-1.5 text-xs rounded-full bg-[#EFD395] hover:bg-[#F5DFA8] text-[#131313] font-semibold"
             >
               {saving ? "Saving..." : "Save Budgets"}
             </button>

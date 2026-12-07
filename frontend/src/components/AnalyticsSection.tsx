@@ -29,9 +29,9 @@ interface AnalyticsSectionProps {
   onSelectCategory: (catId: number | null) => void;
 }
 
-const JADE_BAR_PALETTE = ["#0D9488", "#0C1B18", "#D97706", "#0284C7", "#849B91"];
+const NOIR_BAR_PALETTE = ["#EFD395", "#D1D1D1", "#A4A4A4", "#777674", "#4B4A48"];
 
-const FrostedTooltip: React.FC<{
+const NoirTooltip: React.FC<{
   active?: boolean;
   payload?: Array<{ name?: string; value?: number }>;
   label?: string;
@@ -39,12 +39,14 @@ const FrostedTooltip: React.FC<{
 }> = ({ active, payload, label, currency }) => {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="bg-[#FBFCFB]/95 dark:bg-slate-900/95 backdrop-blur-xl border border-[#C7D3CC]/70 dark:border-white/10 shadow-xl rounded-2xl px-3.5 py-2.5 text-xs space-y-1 text-[#0C1B18] dark:text-white">
-      {label && <div className="font-bold">{label}</div>}
+    <div className="bg-[#141414]/95 backdrop-blur-xl border border-[#434343] shadow-2xl rounded-2xl px-3.5 py-2.5 text-xs space-y-1 text-[#F5F5F5]">
+      {label && <div className="font-semibold text-[#F5F5F5]">{label}</div>}
       {payload.map((entry, idx) => (
         <div key={idx} className="flex items-center justify-between gap-4 tabular-nums">
-          <span className="text-[#5C6F68]">{entry.name ?? "Amount"}</span>
-          <span className="font-bold">{formatMoney(Number(entry.value ?? 0), currency)}</span>
+          <span className="text-[#A4A4A4]">{entry.name ?? "Amount"}</span>
+          <span className="font-semibold text-[#EFD395]">
+            {formatMoney(Number(entry.value ?? 0), currency)}
+          </span>
         </div>
       ))}
     </div>
@@ -110,28 +112,26 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
   const intensityClass = (lvl: number) => {
     switch (lvl) {
       case 4:
-        return "bg-[#0C1B18] text-white shadow-sm";
+        return "bg-[#EFD395] text-[#131313] font-bold shadow-[0_0_16px_rgba(239,211,149,0.35)]";
       case 3:
-        return "bg-[#D97706] text-white";
+        return "bg-[#828383] text-[#F5F5F5]";
       case 2:
-        return "bg-[#5BB5A2] text-white";
+        return "bg-[#4B4A48] text-[#F5F5F5]";
       case 1:
-        return "bg-[#BFE3D6] text-[#0C1B18]";
+        return "bg-[#2B2B2B] text-[#D1D1D1]";
       default:
-        return "bg-[#E6ECE8] dark:bg-slate-800/60 text-[#5C6F68]";
+        return "bg-[#1B1B1A] text-[#777674]";
     }
   };
 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* 1. Category Breakdown */}
-      <div className="warm-card p-6">
+      <div className="noir-card p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white">
-              Category Breakdown
-            </h3>
-            <p className="text-xs text-[#5C6F68]">
+            <h3 className="text-sm font-semibold text-[#F5F5F5]">Category Breakdown</h3>
+            <p className="text-xs text-[#A4A4A4]">
               Click any bar to filter & jump to Ledger
             </p>
           </div>
@@ -139,7 +139,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
             <button
               type="button"
               onClick={() => onSelectCategory(null)}
-              className="px-3 py-1 rounded-full bg-[#0C1B18] text-white text-xs font-semibold"
+              className="px-3 py-1 rounded-full bg-[#EFD395] text-[#131313] text-xs font-semibold"
             >
               Clear filter
             </button>
@@ -147,17 +147,17 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
         </div>
         <div className="h-64">
           {catData.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-xs text-[#5C6F68]">
+            <div className="h-full flex items-center justify-center text-xs text-[#777674]">
               No spending recorded for {summary.month}
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={catData} layout="vertical" margin={{ left: 8, right: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#C7D3CC" opacity={0.45} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#262625" />
                 <XAxis
                   type="number"
                   tickFormatter={formatCompact}
-                  tick={{ fontSize: 11, fill: "#5C6F68" }}
+                  tick={{ fontSize: 11, fill: "#828383" }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -165,11 +165,11 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
                   type="category"
                   dataKey="name"
                   width={122}
-                  tick={{ fontSize: 11, fill: "#0C1B18" }}
+                  tick={{ fontSize: 11, fill: "#D1D1D1" }}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip content={<FrostedTooltip currency={currency} />} cursor={{ fill: "rgba(13,148,136,0.06)" }} />
+                <Tooltip content={<NoirTooltip currency={currency} />} cursor={{ fill: "rgba(239,211,149,0.06)" }} />
                 <Bar
                   dataKey="spent"
                   name="Spent"
@@ -185,7 +185,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
                   {catData.map((entry, idx) => (
                     <Cell
                       key={entry.category_id}
-                      fill={JADE_BAR_PALETTE[idx % JADE_BAR_PALETTE.length]}
+                      fill={NOIR_BAR_PALETTE[idx % NOIR_BAR_PALETTE.length]}
                       opacity={
                         selectedCategoryId === null || selectedCategoryId === entry.category_id
                           ? 1
@@ -201,23 +201,23 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
       </div>
 
       {/* 2. 6-Month Spending vs. Income Trend */}
-      <div className="warm-card p-6">
+      <div className="noir-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
           <div>
-            <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white">
+            <h3 className="text-sm font-semibold text-[#F5F5F5]">
               6-Month Spending vs. Income Trend
             </h3>
-            <p className="text-xs text-[#5C6F68]">
+            <p className="text-xs text-[#A4A4A4]">
               Historical monthly totals from your local ledger
             </p>
           </div>
-          <div className="warm-pill flex items-center gap-3 px-3 py-1 text-[11px] font-semibold text-[#0C1B18] dark:text-slate-200">
+          <div className="noir-well flex items-center gap-3 px-3 py-1 text-[11px] font-medium text-[#D1D1D1]">
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
+              <span className="w-2 h-2 rounded-full bg-[#EFD395]" />
               Income
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#0C1B18] dark:bg-[#10B981]" />
+              <span className="w-2 h-2 rounded-full bg-[#D1D1D1]" />
               Spending
             </span>
           </div>
@@ -225,46 +225,46 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
 
         <div className="h-64">
           {!trends || trends.months.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-xs text-[#5C6F68]">
+            <div className="h-full flex items-center justify-center text-xs text-[#777674]">
               No trend data yet
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trends.months} margin={{ top: 5, right: 16, left: 0, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="jadeIncomeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0D9488" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#0D9488" stopOpacity={0.02} />
+                  <linearGradient id="noirGoldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#EFD395" stopOpacity={0.34} />
+                    <stop offset="95%" stopColor="#EFD395" stopOpacity={0.02} />
                   </linearGradient>
-                  <linearGradient id="forestSpentGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0C1B18" stopOpacity={0.20} />
-                    <stop offset="95%" stopColor="#0C1B18" stopOpacity={0.02} />
+                  <linearGradient id="noirSilverGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#D1D1D1" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#D1D1D1" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#C7D3CC" opacity={0.45} />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#5C6F68" }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#262625" />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#828383" }} axisLine={false} tickLine={false} />
                 <YAxis
                   tickFormatter={formatCompact}
-                  tick={{ fontSize: 11, fill: "#5C6F68" }}
+                  tick={{ fontSize: 11, fill: "#828383" }}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip content={<FrostedTooltip currency={currency} />} />
+                <Tooltip content={<NoirTooltip currency={currency} />} />
                 <Area
                   type="monotone"
                   dataKey="total_income"
                   name="Income"
-                  stroke="#0D9488"
-                  fill="url(#jadeIncomeGrad)"
-                  strokeWidth={2.5}
+                  stroke="#EFD395"
+                  fill="url(#noirGoldGrad)"
+                  strokeWidth={2.2}
                 />
                 <Area
                   type="monotone"
                   dataKey="total_spent"
                   name="Spent"
-                  stroke="#0C1B18"
-                  fill="url(#forestSpentGrad)"
-                  strokeWidth={2.5}
+                  stroke="#D1D1D1"
+                  fill="url(#noirSilverGrad)"
+                  strokeWidth={2}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -273,17 +273,20 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
       </div>
 
       {/* 3. Weekday-Aligned Daily Spending Heatmap */}
-      <div className="warm-card p-6">
+      <div className="noir-card p-6">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white">
+            <h3 className="text-sm font-semibold text-[#F5F5F5]">
               Daily Spending Intensity ({summary.month})
             </h3>
-            <p className="text-xs text-[#5C6F68] tabular-nums">
-              Peak day: {formatMoney(heatmap?.max_daily_spend ?? 0, currency)}
+            <p className="text-xs text-[#A4A4A4] tabular-nums">
+              Peak day:{" "}
+              <span className="text-[#EFD395] font-semibold">
+                {formatMoney(heatmap?.max_daily_spend ?? 0, currency)}
+              </span>
             </p>
           </div>
-          <div className="flex items-center gap-1 text-[10px] text-[#5C6F68]">
+          <div className="flex items-center gap-1 text-[10px] text-[#777674]">
             <span>Less</span>
             {[0, 1, 2, 3, 4].map((lvl) => (
               <span key={lvl} className={`w-3 h-3 rounded-md ${intensityClass(lvl)}`} />
@@ -292,7 +295,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 mb-1.5 text-[10px] font-bold text-[#5C6F68] text-center uppercase">
+        <div className="grid grid-cols-7 gap-1.5 mb-1.5 text-[10px] font-semibold text-[#777674] text-center uppercase">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((wd) => (
             <div key={wd}>{wd}</div>
           ))}
@@ -306,11 +309,11 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
             <div
               key={d.date}
               title={`${d.date}: ${formatMoney(d.amount, currency)} (${d.tx_count} tx)`}
-              className={`rounded-xl p-1.5 text-center text-xs tabular-nums transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md ${intensityClass(
+              className={`rounded-xl p-1.5 text-center text-xs tabular-nums transition-transform duration-200 hover:-translate-y-0.5 ${intensityClass(
                 d.intensity
               )}`}
             >
-              <div className="font-bold">{d.day}</div>
+              <div className="font-semibold">{d.day}</div>
               <div className="text-[10px] opacity-85 truncate">
                 {d.amount > 0 ? Math.round(d.amount) : "—"}
               </div>
@@ -320,20 +323,20 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
       </div>
 
       {/* 4. Category Trim "What-If" Simulator */}
-      <div className="warm-card p-6 flex flex-col justify-between">
+      <div className="noir-card p-6 flex flex-col justify-between">
         <div>
           <div className="mb-4">
-            <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white flex items-center gap-1.5">
-              <Sliders className="w-4 h-4 text-[#0D9488]" />
+            <h3 className="text-sm font-semibold text-[#F5F5F5] flex items-center gap-1.5">
+              <Sliders className="w-4 h-4 text-[#EFD395]" />
               Category Trim “What-If” Simulator
             </h3>
-            <p className="text-xs text-[#5C6F68]">
+            <p className="text-xs text-[#A4A4A4]">
               Pure arithmetic projection on your top 3 discretionary categories
             </p>
           </div>
 
           {top3Discretionary.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#5C6F68]">
+            <div className="py-10 text-center text-xs text-[#777674]">
               Log transactions to simulate category trims
             </div>
           ) : (
@@ -345,13 +348,13 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
                 return (
                   <div key={c.category_id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#0C1B18] dark:text-slate-100">
+                      <span className="font-medium text-[#F5F5F5]">
                         {c.name}{" "}
-                        <span className="text-[#5C6F68] font-normal tabular-nums">
+                        <span className="text-[#828383] font-normal tabular-nums">
                           ({formatMoney(c.spent, currency)})
                         </span>
                       </span>
-                      <span className="tabular-nums font-bold text-[#0F766E] dark:text-emerald-400">
+                      <span className="tabular-nums font-semibold text-[#EFD395]">
                         -{pct}% = {formatMoney(saved, currency)}/mo
                       </span>
                     </div>
@@ -368,9 +371,9 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
                         }))
                       }
                       style={{
-                        background: `linear-gradient(90deg, #0D9488 0%, #10B981 ${fillPct}%, #E6ECE8 ${fillPct}%)`,
+                        background: `linear-gradient(90deg, #EFD395 0%, #EFD395 ${fillPct}%, #2B2B2B ${fillPct}%)`,
                       }}
-                      className="w-full warm-slider"
+                      className="w-full noir-slider"
                     />
                   </div>
                 );
@@ -379,17 +382,17 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
           )}
         </div>
 
-        <div className="mt-5 p-4 rounded-2xl bg-[#DFF3EC]/85 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="mt-5 p-4 rounded-2xl bg-[#262625] border border-[#434343] flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#0F766E]" />
-            <span className="text-[#0C1B18] dark:text-slate-300 font-medium">Projected Monthly Trim:</span>{" "}
-            <strong className="text-sm tabular-nums text-[#0F766E] dark:text-emerald-300">
+            <Sparkles className="w-4 h-4 text-[#EFD395]" />
+            <span className="text-[#D1D1D1]">Projected Monthly Trim:</span>{" "}
+            <strong className="text-sm tabular-nums text-[#EFD395]">
               {formatMoney(projectedMonthlySavings, currency)}
             </strong>
           </div>
           <div>
-            <span className="text-[#5C6F68]">Annualized:</span>{" "}
-            <strong className="text-sm tabular-nums text-[#0C1B18] dark:text-white">
+            <span className="text-[#A4A4A4]">Annualized:</span>{" "}
+            <strong className="text-sm tabular-nums text-[#F5F5F5]">
               {formatMoney(projectedMonthlySavings * 12, currency)}
             </strong>
           </div>
@@ -397,24 +400,24 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
       </div>
 
       {/* 5. Recurring Bills & Subscriptions */}
-      <div className="warm-card p-6 lg:col-span-2 space-y-4">
+      <div className="noir-card p-6 lg:col-span-2 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white flex items-center gap-1.5">
-              <Repeat className="w-4 h-4 text-[#0D9488]" />
+            <h3 className="text-sm font-semibold text-[#F5F5F5] flex items-center gap-1.5">
+              <Repeat className="w-4 h-4 text-[#EFD395]" />
               Detected Recurring Bills & Subscriptions
             </h3>
-            <p className="text-xs text-[#5C6F68]">
+            <p className="text-xs text-[#A4A4A4]">
               Auto-detected ~25–35 day cadence with ≤ 5% variance (suppressed from spend-spike alerts)
             </p>
           </div>
-          <div className="px-3.5 py-1.5 rounded-full bg-[#DFF3EC] text-[#0F766E] text-xs font-bold tabular-nums">
+          <div className="px-3.5 py-1.5 rounded-full bg-[#262625] border border-[#EFD395]/30 text-[#EFD395] text-xs font-semibold tabular-nums">
             Fixed Monthly Commitment: {formatMoney(recurring?.monthly_commitment_total ?? 0, currency)}
           </div>
         </div>
 
         {!recurring || recurring.items.length === 0 ? (
-          <div className="py-6 text-center text-xs text-[#5C6F68]">
+          <div className="py-6 text-center text-xs text-[#777674]">
             No recurring monthly bills detected yet (requires ≥ 2 monthly occurrences).
           </div>
         ) : (
@@ -422,20 +425,18 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
             {recurring.items.map((item) => (
               <div
                 key={item.merchant}
-                className="rounded-2xl bg-white/85 dark:bg-slate-950/40 p-4 shadow-sm flex items-center justify-between gap-3 text-xs"
+                className="rounded-2xl bg-[#141414]/90 border border-[#262625] hover:border-[#434343] p-4 flex items-center justify-between gap-3 text-xs transition"
               >
                 <div className="min-w-0">
-                  <div className="font-bold text-[#0C1B18] dark:text-white truncate">
-                    {item.merchant}
-                  </div>
-                  <div className="text-[11px] text-[#5C6F68] mt-0.5">
+                  <div className="font-semibold text-[#F5F5F5] truncate">{item.merchant}</div>
+                  <div className="text-[11px] text-[#777674] mt-0.5">
                     {item.category_name} · Every ~{item.cadence_days}d
                   </div>
-                  <div className="text-[11px] text-[#0F766E] mt-0.5 tabular-nums">
-                    Next: {item.next_expected_date}
+                  <div className="text-[11px] text-[#A4A4A4] mt-0.5 tabular-nums">
+                    Next: <span className="text-[#EFD395]">{item.next_expected_date}</span>
                   </div>
                 </div>
-                <div className="text-sm font-extrabold tabular-nums text-[#0C1B18] dark:text-white shrink-0">
+                <div className="text-sm font-bold tabular-nums text-[#F5F5F5] shrink-0">
                   {formatMoney(item.avg_amount, currency)}
                 </div>
               </div>
