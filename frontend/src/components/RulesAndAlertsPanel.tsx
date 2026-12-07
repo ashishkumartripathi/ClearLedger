@@ -59,8 +59,8 @@ export const CalmAlertsFeed: React.FC<CalmAlertsFeedProps> = ({
                 key={a.id}
                 className={`rounded-2xl border p-3.5 text-xs space-y-2.5 backdrop-blur-xl transition ${
                   a.status === "unread"
-                    ? "bg-amber-50/60 dark:bg-amber-950/25 border-amber-200/70 dark:border-amber-700/40 shadow-sm"
-                    : "bg-white/45 dark:bg-slate-950/35 border-white/70 dark:border-white/10 opacity-75"
+                    ? "bg-amber-50/70 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-700/40 shadow-sm"
+                    : "bg-white/55 dark:bg-slate-950/35 border-slate-200/70 dark:border-white/10 opacity-75"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -76,7 +76,6 @@ export const CalmAlertsFeed: React.FC<CalmAlertsFeedProps> = ({
                   </span>
                 </div>
 
-                {/* Rounded Gradient Comparison Bar */}
                 {baseline > 0 && (
                   <div className="space-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                     <div className="flex items-center gap-2">
@@ -194,30 +193,30 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <CalmAlertsFeed alerts={alerts} currency={currency} onRefresh={onRefresh} />
 
-      {/* Transparent Rules Manager + ML Retrain */}
-      <div className="glass-card p-5 space-y-3.5">
+      {/* Tier-1 User Rules & ML Engine — Smoked Obsidian Console */}
+      <div className="obsidian-card p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Tier-1 User Rules ({rules.length})
+            <h3 className="text-sm font-semibold text-white">
+              Tier-1 User Rules & ML Engine ({rules.length})
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Highest-precedence deterministic rules evaluated before heuristics & ML
+            <p className="text-xs text-slate-400">
+              Deterministic rules evaluated before heuristics & calibrated ML
             </p>
           </div>
           <button
             type="button"
             onClick={handleRetrain}
             disabled={retraining}
-            className="glass-pill px-3 py-1.5 hover:bg-white/90 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 transition"
+            className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition"
           >
-            <BrainCircuit className="w-3.5 h-3.5 text-emerald-500" />
+            <BrainCircuit className="w-3.5 h-3.5 text-emerald-400" />
             {retraining ? "Training..." : "Retrain ML"}
           </button>
         </div>
 
         {retrainInfo && (
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11px] text-emerald-800 dark:text-emerald-300">
+          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-[11px] text-emerald-200">
             ML status: <strong>{retrainInfo.status}</strong> · {retrainInfo.model_type} ·{" "}
             {retrainInfo.samples_used} samples across {retrainInfo.classes_count} categories
           </div>
@@ -227,35 +226,35 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
           <select
             value={matchType}
             onChange={(e) => setMatchType(e.target.value as "contains" | "exact" | "regex")}
-            className="px-2.5 py-1.5 text-xs rounded-full border border-white/80 dark:border-white/10 bg-white/70 dark:bg-slate-950/60"
+            className="px-2.5 py-1.5 text-xs rounded-full border border-white/15 bg-white/10 text-white [color-scheme:dark]"
           >
-            <option value="contains">Contains</option>
-            <option value="exact">Exact</option>
-            <option value="regex">Regex</option>
+            <option value="contains" className="text-slate-900">Contains</option>
+            <option value="exact" className="text-slate-900">Exact</option>
+            <option value="regex" className="text-slate-900">Regex</option>
           </select>
           <input
             type="text"
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             placeholder="Merchant pattern (e.g. blue tokai)"
-            className="flex-1 min-w-[140px] px-3 py-1.5 text-xs rounded-full border border-white/80 dark:border-white/10 bg-white/70 dark:bg-slate-950/60 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+            className="flex-1 min-w-[140px] px-3 py-1.5 text-xs rounded-full border border-white/15 bg-white/10 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
           />
           <select
             value={targetCatId}
             onChange={(e) => setTargetCatId(Number(e.target.value))}
-            className="px-2.5 py-1.5 text-xs rounded-full border border-white/80 dark:border-white/10 bg-white/70 dark:bg-slate-950/60"
+            className="px-2.5 py-1.5 text-xs rounded-full border border-white/15 bg-white/10 text-white [color-scheme:dark]"
           >
             {categories
               .filter((c) => c.slug !== "uncategorized")
               .map((c) => (
-                <option key={c.id} value={c.id}>
+                <option key={c.id} value={c.id} className="text-slate-900">
                   {c.name}
                 </option>
               ))}
           </select>
           <button
             type="submit"
-            className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-teal-500 text-white text-xs font-semibold flex items-center gap-1 shadow-sm hover:brightness-105 transition"
+            className="px-3.5 py-1.5 rounded-full bg-white text-slate-950 text-xs font-semibold flex items-center gap-1 shadow-sm hover:bg-slate-100 transition"
           >
             <Plus className="w-3.5 h-3.5" /> Add
           </button>
@@ -270,31 +269,31 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
             rules.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-white/80 dark:border-white/10 bg-white/55 dark:bg-slate-950/40 text-xs"
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-white/10 bg-white/5 text-xs"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <input
                     type="checkbox"
                     checked={r.is_active}
                     onChange={() => handleToggleRule(r)}
-                    className="accent-indigo-600"
+                    className="accent-emerald-400"
                   />
-                  <span className="font-mono text-slate-800 dark:text-slate-200 truncate">
+                  <span className="font-mono text-cyan-300 truncate">
                     [{r.match_type}] "{r.pattern}"
                   </span>
-                  <span className="text-slate-400">→</span>
-                  <span className="font-semibold text-indigo-700 dark:text-indigo-300">
+                  <span className="text-slate-500">→</span>
+                  <span className="font-semibold text-indigo-300">
                     {r.target_category_name}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[11px] text-slate-500 tabular-nums">
+                  <span className="text-[11px] text-slate-400 tabular-nums">
                     {r.hit_count} hits
                   </span>
                   <button
                     type="button"
                     onClick={() => handleDeleteRule(r.id)}
-                    className="p-1 text-slate-400 hover:text-rose-600 rounded-full hover:bg-rose-500/10"
+                    className="p-1 text-slate-400 hover:text-rose-400 rounded-full hover:bg-rose-500/15 transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

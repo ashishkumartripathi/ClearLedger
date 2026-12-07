@@ -91,39 +91,39 @@ export const CommandBar: React.FC<CommandBarProps> = ({
 
   return (
     <div className="sticky top-3 z-40 px-4 sm:px-6">
-      <header className="mx-auto max-w-7xl rounded-2xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-2xl border border-white/80 dark:border-white/10 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] px-4 py-2.5 flex flex-col gap-2">
+      <header className="obsidian-pill mx-auto max-w-7xl rounded-2xl px-4 py-2.5 flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-teal-500 text-white flex items-center justify-center font-bold text-xs tracking-tight shadow-md shadow-indigo-500/20">
+            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 text-white flex items-center justify-center font-bold text-xs tracking-tight shadow-[0_0_20px_rgba(99,102,241,0.5)]">
               CL
             </div>
             <div>
-              <span className="font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+              <span className="font-semibold tracking-tight text-white">
                 ClearLedger
               </span>
-              <span className="hidden lg:inline-block ml-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Porcelain Cockpit
+              <span className="hidden lg:inline-block ml-2 text-[11px] font-medium text-slate-400">
+                Obsidian & Porcelain
               </span>
             </div>
           </div>
 
-          {/* Quick Entry Command Pill */}
-          <form onSubmit={handleSubmit} className="flex-1 min-w-[240px] max-w-xl">
-            <div className="relative flex items-center rounded-full bg-white/75 dark:bg-slate-950/60 border border-white/90 dark:border-white/10 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] transition-all focus-within:ring-2 focus-within:ring-indigo-400/40 focus-within:bg-white dark:focus-within:bg-slate-900">
-              <Command className="w-3.5 h-3.5 text-indigo-500 absolute left-3.5 pointer-events-none" />
+          {/* Sleek Frosted-Dark Quick Entry Pill */}
+          <form onSubmit={handleSubmit} className="flex-1 min-w-[230px] max-w-lg">
+            <div className="relative flex items-center rounded-full bg-white/10 border border-white/15 transition-all focus-within:ring-2 focus-within:ring-indigo-400/50 focus-within:bg-white/15">
+              <Command className="w-3.5 h-3.5 text-indigo-300 absolute left-3.5 pointer-events-none" />
               <input
                 ref={inputRef}
                 type="text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder='Quick add: "380 coffee blue tokai" or "450 uber yesterday" (Ctrl+K)'
-                className="w-full pl-9 pr-20 py-1.5 text-xs sm:text-sm bg-transparent text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                placeholder='Quick add: "380 coffee blue tokai"'
+                className="w-full pl-9 pr-20 py-1.5 text-xs sm:text-sm bg-transparent text-white placeholder:text-slate-400 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={submitting || !text.trim()}
-                className="absolute right-1 px-3 py-1 text-xs font-semibold rounded-full bg-gradient-to-r from-indigo-600 to-teal-500 text-white shadow-sm disabled:opacity-35 flex items-center gap-1 transition hover:brightness-105"
+                className="absolute right-1 px-3 py-1 text-xs font-semibold rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 text-white shadow-md disabled:opacity-40 flex items-center gap-1 transition hover:brightness-110"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -131,28 +131,28 @@ export const CommandBar: React.FC<CommandBarProps> = ({
             </div>
           </form>
 
-          {/* Controls */}
+          {/* Dark-Glass Controls */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <div className="glass-pill flex items-center gap-1.5 px-3 py-1.5 text-xs">
-              <Calendar className="w-3.5 h-3.5 text-indigo-500" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-slate-100">
+              <Calendar className="w-3.5 h-3.5 text-emerald-300" />
               <input
                 type="month"
                 value={month}
                 onChange={(e) => onMonthChange(e.target.value)}
-                className="bg-transparent text-slate-800 dark:text-slate-200 font-medium focus:outline-none tabular-nums"
+                className="bg-transparent text-slate-100 font-medium focus:outline-none tabular-nums [color-scheme:dark]"
               />
             </div>
 
-            {/* Export Pill */}
-            <div className="hidden md:flex items-center glass-pill overflow-hidden text-xs">
-              <span className="px-2.5 py-1.5 text-slate-500 flex items-center gap-1 border-r border-white/60 dark:border-white/10">
-                <Download className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            {/* Export Chips */}
+            <div className="hidden md:flex items-center rounded-full bg-white/10 border border-white/15 overflow-hidden text-xs">
+              <span className="px-2.5 py-1.5 text-slate-300 flex items-center gap-1 border-r border-white/15">
+                <Download className="w-3.5 h-3.5 text-emerald-300" />
               </span>
               {(["xlsx", "csv", "pdf"] as const).map((fmt) => (
                 <a
                   key={fmt}
                   href={api.exportUrl(month, fmt)}
-                  className="px-2.5 py-1.5 font-medium uppercase hover:bg-white/80 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-r last:border-r-0 border-white/60 dark:border-white/10 transition"
+                  className="px-2.5 py-1.5 font-medium uppercase hover:bg-white/20 text-slate-100 border-r last:border-r-0 border-white/15 transition"
                 >
                   {fmt}
                 </a>
@@ -163,10 +163,10 @@ export const CommandBar: React.FC<CommandBarProps> = ({
               type="button"
               onClick={onSeedDemo}
               disabled={busyDemo}
-              className="glass-pill px-3 py-1.5 hover:bg-white/90 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5 disabled:opacity-50 transition"
+              className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 flex items-center gap-1.5 disabled:opacity-50 transition"
               title="Load 90-day realistic sample data"
             >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
               <span className="hidden sm:inline">Demo</span>
             </button>
 
@@ -174,7 +174,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
               type="button"
               onClick={onResetDemo}
               disabled={busyDemo}
-              className="glass-pill p-1.5 hover:bg-white/90 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-500 transition"
+              className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-300 hover:text-rose-300 transition"
               title="Reset all local data"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -183,10 +183,10 @@ export const CommandBar: React.FC<CommandBarProps> = ({
             <button
               type="button"
               onClick={onToggleDark}
-              className="glass-pill p-1.5 hover:bg-white/90 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
+              className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition"
               title="Toggle light/dark mode"
             >
-              {dark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
+              {dark ? <Sun className="w-3.5 h-3.5 text-amber-300" /> : <Moon className="w-3.5 h-3.5 text-indigo-300" />}
             </button>
           </div>
         </div>
@@ -202,7 +202,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
               className="flex flex-wrap items-center gap-2 text-xs pl-1"
             >
               {error ? (
-                <span className="text-rose-600 dark:text-rose-400 font-medium">{error}</span>
+                <span className="text-rose-300 font-medium">{error}</span>
               ) : (
                 preview && (
                   <>
@@ -210,7 +210,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
                     <motion.span
                       initial={{ scale: 0.92, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30 font-semibold tabular-nums"
+                      className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 font-semibold tabular-nums"
                     >
                       {preview.amount != null
                         ? `${preview.direction === "credit" ? "+" : "-"}${formatMoney(preview.amount, currency)}`
@@ -219,14 +219,14 @@ export const CommandBar: React.FC<CommandBarProps> = ({
                     <motion.span
                       initial={{ scale: 0.92, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      className="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-400/30 font-medium"
+                      className="px-2.5 py-0.5 rounded-full bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 font-medium"
                     >
                       {preview.clean_merchant}
                     </motion.span>
                     <motion.span
                       initial={{ scale: 0.92, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      className="px-2.5 py-0.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-300 border border-slate-300/40 tabular-nums"
+                      className="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/15 tabular-nums"
                     >
                       {preview.tx_date}
                     </motion.span>
@@ -234,7 +234,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
                       <motion.span
                         initial={{ scale: 0.92, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
-                        className="px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-400/30 font-medium"
+                        className="px-2.5 py-0.5 rounded-full bg-teal-400/20 text-teal-200 border border-teal-400/30 font-medium"
                       >
                         {preview.suggested_category_name} ({Math.round(preview.confidence * 100)}%)
                       </motion.span>

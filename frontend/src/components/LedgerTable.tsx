@@ -41,8 +41,8 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
   const activeCat = categories.find((c) => c.id === selectedCategoryId) ?? null;
 
   return (
-    <section className="glass-card overflow-hidden">
-      <div className="p-5 border-b border-white/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+    <section className="glass-card overflow-hidden p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Glass-Box Transaction Ledger ({transactions.length})
@@ -57,7 +57,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
             <button
               type="button"
               onClick={() => onSelectCategory(null)}
-              className="glass-pill px-2.5 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300 flex items-center gap-1"
+              className="px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm"
             >
               <span
                 className="w-2 h-2 rounded-full"
@@ -75,7 +75,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search merchant or narration..."
-              className="pl-8 pr-3 py-1.5 text-xs rounded-full border border-white/80 dark:border-white/10 bg-white/70 dark:bg-slate-950/60 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-full border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-950/60 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
             />
           </div>
 
@@ -84,7 +84,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
             onChange={(e) =>
               onSelectCategory(e.target.value ? Number(e.target.value) : null)
             }
-            className="px-3 py-1.5 text-xs rounded-full border border-white/80 dark:border-white/10 bg-white/70 dark:bg-slate-950/60 focus:outline-none"
+            className="px-3 py-1.5 text-xs rounded-full border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-950/60 focus:outline-none"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -99,8 +99,8 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
             onClick={onToggleNeedsReview}
             className={`px-3 py-1.5 text-xs rounded-full border font-medium transition ${
               onlyNeedsReview
-                ? "border-amber-400/50 bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                : "border-white/80 dark:border-white/10 bg-white/60 dark:bg-slate-950/50 text-slate-600 dark:text-slate-300 hover:bg-white/80"
+                ? "border-slate-900 bg-slate-900 text-white shadow-sm"
+                : "border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-slate-950/50 text-slate-600 dark:text-slate-300 hover:bg-white"
             }`}
           >
             Needs Review Only
@@ -108,9 +108,10 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Midnight Obsidian Table Header Bar + Porcelain Rows */}
+      <div className="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-white/10">
         <table className="w-full text-left text-xs">
-          <thead className="bg-white/40 dark:bg-slate-950/40 text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-white/60 dark:border-white/10">
+          <thead className="bg-slate-900 text-slate-200 uppercase tracking-wider">
             <tr>
               <th className="px-4 py-3 font-semibold">Date</th>
               <th className="px-4 py-3 font-semibold">Merchant & Narration</th>
@@ -120,7 +121,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
               <th className="px-3 py-3 font-semibold text-right"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200/40 dark:divide-white/5">
+          <tbody className="divide-y divide-slate-200/50 dark:divide-white/5 bg-white/50 dark:bg-slate-900/40">
             {transactions.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-12 text-center text-slate-400">
@@ -131,7 +132,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
               transactions.map((tx) => (
                 <tr
                   key={tx.id}
-                  className="hover:bg-white/75 dark:hover:bg-slate-800/50 transition-colors"
+                  className="hover:bg-white/85 dark:hover:bg-slate-800/50 transition-colors"
                 >
                   <td className="px-4 py-3 whitespace-nowrap tabular-nums text-slate-500 dark:text-slate-400">
                     {tx.tx_date}
@@ -155,7 +156,7 @@ export const LedgerTable: React.FC<LedgerTableProps> = ({
                     <select
                       value={tx.category_id}
                       onChange={(e) => onChangeCategory(tx.id, Number(e.target.value))}
-                      className="px-2.5 py-1 rounded-full border border-white/80 dark:border-white/10 bg-white/80 dark:bg-slate-950/60 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+                      className="px-2.5 py-1 rounded-full border border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-slate-950/60 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
                     >
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>

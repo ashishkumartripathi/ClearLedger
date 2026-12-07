@@ -54,7 +54,7 @@ export const TabDock: React.FC<TabDockProps> = ({
     <div className="flex justify-center px-4">
       <nav
         aria-label="Primary sections"
-        className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full bg-white/55 dark:bg-slate-900/60 backdrop-blur-2xl border border-white/80 dark:border-white/10 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.1),inset_0_1px_0_rgba(255,255,255,0.85)]"
+        className="obsidian-pill inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full"
       >
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -65,33 +65,33 @@ export const TabDock: React.FC<TabDockProps> = ({
               type="button"
               onClick={() => onChange(tab.id)}
               className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors ${
-                isActive
-                  ? "text-slate-900 dark:text-white"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                isActive ? "text-slate-950 font-semibold" : "text-slate-300 hover:text-white"
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="active-glass-tab"
                   transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 rounded-full bg-white/95 dark:bg-slate-800/95 shadow-[0_4px_16px_-2px_rgba(99,102,241,0.22),inset_0_1px_0_#fff] dark:shadow-[0_4px_16px_-2px_rgba(0,0,0,0.45)] border border-white/90 dark:border-white/10"
+                  className="absolute inset-0 rounded-full bg-white shadow-[0_6px_20px_-2px_rgba(255,255,255,0.35)]"
                 />
               )}
               <span className="relative z-10 flex items-center gap-2">
                 <Icon
                   className={`w-4 h-4 ${
-                    isActive
-                      ? "text-indigo-600 dark:text-indigo-400"
-                      : "text-slate-400 dark:text-slate-500"
+                    isActive ? "text-indigo-600" : "text-slate-400"
                   }`}
                 />
                 <span>{tab.label}</span>
                 {tab.badge != null && (
                   <span
                     className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-full tabular-nums ${
-                      tab.badgeTone === "amber"
-                        ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30"
-                        : "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-400/30"
+                      isActive
+                        ? tab.badgeTone === "amber"
+                          ? "bg-amber-500 text-white"
+                          : "bg-rose-500 text-white"
+                        : tab.badgeTone === "amber"
+                        ? "bg-amber-400/20 text-amber-300"
+                        : "bg-rose-400/20 text-rose-300"
                     }`}
                   >
                     {tab.badge}

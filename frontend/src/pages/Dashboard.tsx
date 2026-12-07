@@ -148,28 +148,28 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="relative min-h-screen text-slate-900 dark:text-slate-100 pb-12">
-      {/* Ambient Mesh Backdrop ("Porcelain Glass & Ambient Aurora") */}
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#F5F7FB] dark:bg-slate-950">
+      {/* Ambient Mesh Backdrop ("Obsidian & Porcelain" Aurora) */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#F3F6FC] dark:bg-slate-950">
         {/* Top-left: Soft Indigo/Periwinkle */}
         <div
-          className="animate-aurora-a absolute -top-32 -left-28 w-[620px] h-[620px] rounded-full blur-3xl opacity-100 dark:opacity-45"
+          className="animate-aurora-a absolute -top-32 -left-28 w-[640px] h-[640px] rounded-full blur-3xl opacity-100 dark:opacity-45"
           style={{
-            background: "radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, transparent 70%)",
           }}
         />
         {/* Top-right: Seafoam Mint/Teal */}
         <div
-          className="animate-aurora-b absolute -top-24 -right-24 w-[600px] h-[600px] rounded-full blur-3xl opacity-100 dark:opacity-45"
+          className="animate-aurora-b absolute -top-24 -right-24 w-[620px] h-[620px] rounded-full blur-3xl opacity-100 dark:opacity-45"
           style={{
-            background: "radial-gradient(circle, rgba(20, 184, 166, 0.13) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(20, 184, 166, 0.15) 0%, transparent 70%)",
           }}
         />
         {/* Bottom-center: Warm Apricot/Rose-Gold */}
         <div
-          className="animate-aurora-c absolute -bottom-40 left-1/3 w-[680px] h-[520px] rounded-full blur-3xl opacity-100 dark:opacity-40"
+          className="animate-aurora-c absolute -bottom-40 left-1/3 w-[700px] h-[540px] rounded-full blur-3xl opacity-100 dark:opacity-40"
           style={{
             background:
-              "radial-gradient(circle, rgba(251, 146, 60, 0.11) 0%, rgba(244, 114, 182, 0.08) 45%, transparent 75%)",
+              "radial-gradient(circle, rgba(251, 146, 60, 0.12) 0%, rgba(244, 114, 182, 0.09) 45%, transparent 75%)",
           }}
         />
       </div>

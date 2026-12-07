@@ -71,7 +71,7 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
   }
 
   return (
-    <div className="glass-card relative p-5 bg-gradient-to-br from-amber-50/70 via-white/70 to-orange-50/50 dark:from-amber-950/30 dark:via-slate-900/70 dark:to-slate-900/60 border-amber-200/70 dark:border-amber-700/40 space-y-4">
+    <div className="glass-card relative p-5 bg-gradient-to-br from-amber-50/75 via-white/80 to-orange-50/55 dark:from-amber-950/30 dark:via-slate-900/70 dark:to-slate-900/60 border-amber-200/75 dark:border-amber-700/40 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="p-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-400/25">
@@ -80,8 +80,8 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             10-Second Needs Review Triage ({queue.length} remaining)
           </h3>
-          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] glass-pill px-2.5 py-0.5 text-slate-600 dark:text-slate-300">
-            <Keyboard className="w-3 h-3 text-indigo-500" /> Press 1–9
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-900 text-white font-medium shadow-sm">
+            <Keyboard className="w-3 h-3 text-emerald-300" /> Press 1–9
           </span>
         </div>
 
@@ -90,7 +90,7 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
             type="checkbox"
             checked={rememberMerchant}
             onChange={(e) => setRememberMerchant(e.target.checked)}
-            className="rounded border-slate-300 accent-indigo-600"
+            className="rounded border-slate-300 accent-slate-900"
           />
           Remember for this merchant (Tier-1 rule)
         </label>
@@ -99,7 +99,7 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
       {/* Layered 3D-feel Card Stack */}
       <div className="relative pb-2">
         {queue.length > 1 && (
-          <div className="absolute inset-x-3 bottom-0 h-6 rounded-2xl bg-white/50 dark:bg-slate-800/50 border border-white/70 dark:border-white/10 backdrop-blur-md pointer-events-none" />
+          <div className="absolute inset-x-3 bottom-0 h-6 rounded-2xl bg-white/60 dark:bg-slate-800/50 border border-slate-200/70 dark:border-white/10 backdrop-blur-md pointer-events-none" />
         )}
 
         <AnimatePresence mode="wait">
@@ -110,7 +110,7 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 40, transition: { duration: 0.18 } }}
               transition={{ duration: 0.2 }}
-              className="relative z-10 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-white/90 dark:border-white/10 shadow-[0_12px_30px_-10px_rgba(15,23,42,0.1)] p-4 space-y-3.5"
+              className="relative z-10 rounded-2xl bg-white/90 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_12px_30px_-10px_rgba(15,23,42,0.12)] p-4 space-y-3.5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -132,7 +132,7 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
                     {activeTx.explanation}
                   </p>
                 </div>
-                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                <div className="text-xl font-bold tabular-nums text-slate-950 dark:text-slate-100">
                   {activeTx.direction === "credit" ? "+" : "-"}
                   {formatMoney(activeTx.amount, currency)}
                 </div>
@@ -145,9 +145,9 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
                     type="button"
                     disabled={savingId === activeTx.id}
                     onClick={() => assignCategory(activeTx.id, cat.id)}
-                    className="group px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/10 hover:border-indigo-400/50 hover:bg-white dark:hover:bg-slate-800 hover:shadow-md text-xs font-medium flex items-center gap-2 transition-all hover:-translate-y-0.5"
+                    className="group px-3 py-1.5 rounded-full bg-white/90 dark:bg-slate-800/80 border border-slate-200/90 dark:border-white/10 hover:bg-slate-900 hover:text-white hover:border-slate-900 hover:shadow-md text-xs font-medium text-slate-800 dark:text-slate-200 flex items-center gap-2 transition-all hover:-translate-y-0.5"
                   >
-                    <span className="text-[10px] text-slate-400 font-semibold tabular-nums">
+                    <span className="text-[10px] text-slate-400 group-hover:text-slate-300 font-semibold tabular-nums">
                       {idx + 1}
                     </span>
                     <span
@@ -157,7 +157,7 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
                         boxShadow: `0 0 8px ${cat.color_hex}66`,
                       }}
                     />
-                    <span className="text-slate-800 dark:text-slate-200">{cat.name}</span>
+                    <span>{cat.name}</span>
                   </button>
                 ))}
               </div>
