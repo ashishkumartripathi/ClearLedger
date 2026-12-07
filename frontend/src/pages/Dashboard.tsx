@@ -6,10 +6,9 @@ import { BudgetsModal } from "../components/BudgetsModal";
 import { CommandBar } from "../components/CommandBar";
 import { CsvImportPanel } from "../components/CsvImportPanel";
 import { LedgerTable } from "../components/LedgerTable";
-import { MorningHeader } from "../components/MorningHeader";
-import { CalmAlertsFeed, RulesAndAlertsPanel } from "../components/RulesAndAlertsPanel";
-import { TabDock, type ActiveTab } from "../components/TabDock";
-import { TriageDeck } from "../components/TriageDeck";
+import { OverviewBento } from "../components/OverviewBento";
+import { RulesAndAlertsPanel } from "../components/RulesAndAlertsPanel";
+import { SidebarRail, type ActiveTab } from "../components/SidebarRail";
 import type {
   AnalyticsSummary,
   AnomalyAlert,
@@ -29,9 +28,15 @@ function currentYearMonth(): string {
   return `${y}-${m}`;
 }
 
+const TAB_TITLES: Record<ActiveTab, string> = {
+  overview: "Overview",
+  analytics: "Analytics",
+  ledger: "Ledger",
+  import_rules: "Import & Rules",
+};
+
 export const Dashboard: React.FC = () => {
   const [month, setMonth] = useState<string>(currentYearMonth);
-  // Light-first luxury theme by default
   const [dark, setDark] = useState<boolean>(() => localStorage.getItem("cl_theme") === "dark");
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
 
@@ -147,57 +152,58 @@ export const Dashboard: React.FC = () => {
   const unreadAlertsCount = summary?.unread_alerts_count ?? 0;
 
   return (
-    <div className="relative min-h-screen text-slate-900 dark:text-slate-100 pb-12">
-      {/* Ambient Mesh Backdrop ("Obsidian & Porcelain" Aurora) */}
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#F3F6FC] dark:bg-slate-950">
-        {/* Top-left: Soft Indigo/Periwinkle */}
+    <div className="relative min-h-screen flex bg-[#F2EFE9] dark:bg-slate-950 text-[#111322] dark:text-slate-100">
+      {/* Ultra-Subtle Warm Ambient Light Orbs */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div
-          className="animate-aurora-a absolute -top-32 -left-28 w-[640px] h-[640px] rounded-full blur-3xl opacity-100 dark:opacity-45"
+          className="animate-aurora-a absolute -top-28 -left-20 w-[560px] h-[560px] rounded-full blur-3xl opacity-100 dark:opacity-20"
           style={{
-            background: "radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(216, 195, 165, 0.25) 0%, transparent 70%)",
           }}
         />
-        {/* Top-right: Seafoam Mint/Teal */}
         <div
-          className="animate-aurora-b absolute -top-24 -right-24 w-[620px] h-[620px] rounded-full blur-3xl opacity-100 dark:opacity-45"
+          className="animate-aurora-b absolute top-1/4 -right-24 w-[540px] h-[540px] rounded-full blur-3xl opacity-100 dark:opacity-20"
           style={{
-            background: "radial-gradient(circle, rgba(20, 184, 166, 0.15) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(233, 128, 116, 0.10) 0%, transparent 70%)",
           }}
         />
-        {/* Bottom-center: Warm Apricot/Rose-Gold */}
         <div
-          className="animate-aurora-c absolute -bottom-40 left-1/3 w-[700px] h-[540px] rounded-full blur-3xl opacity-100 dark:opacity-40"
+          className="animate-aurora-c absolute -bottom-32 left-1/3 w-[620px] h-[480px] rounded-full blur-3xl opacity-100 dark:opacity-15"
           style={{
-            background:
-              "radial-gradient(circle, rgba(251, 146, 60, 0.12) 0%, rgba(244, 114, 182, 0.09) 45%, transparent 75%)",
+            background: "radial-gradient(circle, rgba(234, 231, 220, 0.70) 0%, transparent 75%)",
           }}
         />
       </div>
 
-      <CommandBar
-        month={month}
-        onMonthChange={setMonth}
-        currency={currency}
+      {/* Slim Midnight Left Sidebar */}
+      <SidebarRail
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        needsReviewCount={needsReviewCount}
+        unreadAlertsCount={unreadAlertsCount}
         dark={dark}
         onToggleDark={() => setDark((d) => !d)}
-        onQuickLogged={() => void refreshAll()}
         onSeedDemo={handleSeedDemo}
         onResetDemo={handleResetDemo}
         busyDemo={busyDemo}
       />
 
-      <div className="mt-5">
-        <TabDock
-          activeTab={activeTab}
-          onChange={setActiveTab}
-          needsReviewCount={needsReviewCount}
+      {/* Main Fluid Workspace */}
+      <div className="flex-1 min-w-0 px-4 sm:px-8 pb-24 md:pb-12 max-w-[1440px] mx-auto space-y-6">
+        <CommandBar
+          title={TAB_TITLES[activeTab]}
+          month={month}
+          onMonthChange={setMonth}
+          currency={currency}
           unreadAlertsCount={unreadAlertsCount}
+          onQuickLogged={() => void refreshAll()}
+          onJumpToImport={() => setActiveTab("import_rules")}
+          onJumpToAlerts={() => setActiveTab("import_rules")}
+          activeTab={activeTab}
         />
-      </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
         {loadError && (
-          <div className="glass-card border-rose-300/70 bg-rose-50/70 dark:bg-rose-950/40 p-3.5 text-xs text-rose-700 dark:text-rose-300">
+          <div className="warm-card border-[#E85A4F]/40 bg-[#FCE6E2]/70 p-3.5 text-xs text-[#E85A4F] font-medium">
             Backend connection issue: {loadError}
           </div>
         )}
@@ -210,35 +216,17 @@ export const Dashboard: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className="space-y-6"
             >
-              <MorningHeader
+              <OverviewBento
                 summary={summary}
-                onJumpToReview={() => {
-                  if (needsReviewCount > 0) {
-                    setActiveTab("overview");
-                  } else {
-                    setOnlyNeedsReview(false);
-                    setActiveTab("ledger");
-                  }
-                }}
-                onJumpToAlerts={() => setActiveTab("import_rules")}
-                onOpenBudgets={() => setBudgetsOpen(true)}
-              />
-
-              <TriageDeck
+                heatmap={heatmap}
                 transactions={transactions}
                 categories={categories}
-                currency={currency}
-                onTriaged={() => void refreshAll()}
-              />
-
-              <CalmAlertsFeed
                 alerts={alerts}
-                currency={currency}
-                onRefresh={() => void refreshAll()}
-                limit={3}
-                title="Calm Alerts Preview"
+                onOpenBudgets={() => setBudgetsOpen(true)}
+                onTriaged={() => void refreshAll()}
+                onRefreshAlerts={() => void refreshAll()}
+                onOpenAnalytics={() => setActiveTab("analytics")}
               />
             </motion.div>
           )}
@@ -310,7 +298,7 @@ export const Dashboard: React.FC = () => {
             </motion.div>
           )}
         </AnimatePresence>
-      </main>
+      </div>
 
       {budgetsOpen && (
         <BudgetsModal

@@ -1,40 +1,31 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Calendar,
-  Command,
-  Download,
-  Moon,
-  Plus,
-  RotateCcw,
-  Sparkles,
-  Sun,
-} from "lucide-react";
+import { Bell, Calendar, Command, Download, Plus, UploadCloud } from "lucide-react";
 import { api, formatMoney } from "../api/client";
 import type { QuickEntryParsed } from "../types";
+import type { ActiveTab } from "./SidebarRail";
 
 interface CommandBarProps {
+  title: string;
   month: string;
   onMonthChange: (m: string) => void;
   currency: string;
-  dark: boolean;
-  onToggleDark: () => void;
+  unreadAlertsCount: number;
   onQuickLogged: () => void;
-  onSeedDemo: () => void;
-  onResetDemo: () => void;
-  busyDemo: boolean;
+  onJumpToImport: () => void;
+  onJumpToAlerts: () => void;
+  activeTab: ActiveTab;
 }
 
 export const CommandBar: React.FC<CommandBarProps> = ({
+  title,
   month,
   onMonthChange,
   currency,
-  dark,
-  onToggleDark,
+  unreadAlertsCount,
   onQuickLogged,
-  onSeedDemo,
-  onResetDemo,
-  busyDemo,
+  onJumpToImport,
+  onJumpToAlerts,
 }) => {
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<QuickEntryParsed | null>(null);
@@ -71,8 +62,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
     return () => clearTimeout(timer);
   }, [text]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitQuick = async () => {
     const trimmed = text.trim();
     if (!trimmed || submitting) return;
     setSubmitting(true);
@@ -89,163 +79,140 @@ export const CommandBar: React.FC<CommandBarProps> = ({
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitQuick();
+  };
+
   return (
-    <div className="sticky top-3 z-40 px-4 sm:px-6">
-      <header className="obsidian-pill mx-auto max-w-7xl rounded-2xl px-4 py-2.5 flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Brand */}
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 text-white flex items-center justify-center font-bold text-xs tracking-tight shadow-[0_0_20px_rgba(99,102,241,0.5)]">
-              CL
-            </div>
-            <div>
-              <span className="font-semibold tracking-tight text-white">
-                ClearLedger
-              </span>
-              <span className="hidden lg:inline-block ml-2 text-[11px] font-medium text-slate-400">
-                Obsidian & Porcelain
-              </span>
-            </div>
+    <header className="w-full pt-6 pb-2 flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* Left: Bold Editorial Page Title */}
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#111322] dark:text-white">
+          {title}
+        </h1>
+
+        {/* Center: Floating White Pill Month Selector + Airy Quick Add Input */}
+        <div className="flex-1 min-w-[260px] max-w-2xl flex flex-wrap items-center gap-2.5">
+          <div className="warm-pill flex items-center gap-1.5 px-3.5 py-2 text-xs">
+            <Calendar className="w-3.5 h-3.5 text-[#E85A4F]" />
+            <input
+              type="month"
+              value={month}
+              onChange={(e) => onMonthChange(e.target.value)}
+              className="bg-transparent text-[#111322] dark:text-slate-100 font-semibold focus:outline-none tabular-nums"
+            />
           </div>
 
-          {/* Sleek Frosted-Dark Quick Entry Pill */}
-          <form onSubmit={handleSubmit} className="flex-1 min-w-[230px] max-w-lg">
-            <div className="relative flex items-center rounded-full bg-white/10 border border-white/15 transition-all focus-within:ring-2 focus-within:ring-indigo-400/50 focus-within:bg-white/15">
-              <Command className="w-3.5 h-3.5 text-indigo-300 absolute left-3.5 pointer-events-none" />
+          <form onSubmit={handleSubmit} className="flex-1 min-w-[210px]">
+            <div className="warm-pill relative flex items-center transition-all focus-within:ring-2 focus-within:ring-[#E85A4F]/35">
+              <Command className="w-3.5 h-3.5 text-[#8E8D8A] absolute left-3.5 pointer-events-none" />
               <input
                 ref={inputRef}
                 type="text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder='Quick add: "380 coffee blue tokai"'
-                className="w-full pl-9 pr-20 py-1.5 text-xs sm:text-sm bg-transparent text-white placeholder:text-slate-400 focus:outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-transparent text-[#111322] dark:text-slate-100 placeholder:text-[#8E8D8A] focus:outline-none"
               />
-              <button
-                type="submit"
-                disabled={submitting || !text.trim()}
-                className="absolute right-1 px-3 py-1 text-xs font-semibold rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 text-white shadow-md disabled:opacity-40 flex items-center gap-1 transition hover:brightness-110"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add
-              </button>
             </div>
           </form>
-
-          {/* Dark-Glass Controls */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-slate-100">
-              <Calendar className="w-3.5 h-3.5 text-emerald-300" />
-              <input
-                type="month"
-                value={month}
-                onChange={(e) => onMonthChange(e.target.value)}
-                className="bg-transparent text-slate-100 font-medium focus:outline-none tabular-nums [color-scheme:dark]"
-              />
-            </div>
-
-            {/* Export Chips */}
-            <div className="hidden md:flex items-center rounded-full bg-white/10 border border-white/15 overflow-hidden text-xs">
-              <span className="px-2.5 py-1.5 text-slate-300 flex items-center gap-1 border-r border-white/15">
-                <Download className="w-3.5 h-3.5 text-emerald-300" />
-              </span>
-              {(["xlsx", "csv", "pdf"] as const).map((fmt) => (
-                <a
-                  key={fmt}
-                  href={api.exportUrl(month, fmt)}
-                  className="px-2.5 py-1.5 font-medium uppercase hover:bg-white/20 text-slate-100 border-r last:border-r-0 border-white/15 transition"
-                >
-                  {fmt}
-                </a>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={onSeedDemo}
-              disabled={busyDemo}
-              className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-100 flex items-center gap-1.5 disabled:opacity-50 transition"
-              title="Load 90-day realistic sample data"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">Demo</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onResetDemo}
-              disabled={busyDemo}
-              className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-300 hover:text-rose-300 transition"
-              title="Reset all local data"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleDark}
-              className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition"
-              title="Toggle light/dark mode"
-            >
-              {dark ? <Sun className="w-3.5 h-3.5 text-amber-300" /> : <Moon className="w-3.5 h-3.5 text-indigo-300" />}
-            </button>
-          </div>
         </div>
 
-        {/* Animated Live Quick-Entry Preview Chips */}
-        <AnimatePresence>
-          {(preview || error) && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16 }}
-              className="flex flex-wrap items-center gap-2 text-xs pl-1"
+        {/* Right: Solid #111322 Pill CTA + Export Chips + Notification Bell */}
+        <div className="flex items-center gap-2.5">
+          {text.trim() ? (
+            <button
+              type="button"
+              onClick={() => void submitQuick()}
+              disabled={submitting}
+              className="px-4 py-2 rounded-full bg-[#111322] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md hover:opacity-90 transition disabled:opacity-50"
             >
-              {error ? (
-                <span className="text-rose-300 font-medium">{error}</span>
-              ) : (
-                preview && (
-                  <>
-                    <span className="text-slate-400 font-medium">Parsed:</span>
-                    <motion.span
-                      initial={{ scale: 0.92, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 font-semibold tabular-nums"
-                    >
-                      {preview.amount != null
-                        ? `${preview.direction === "credit" ? "+" : "-"}${formatMoney(preview.amount, currency)}`
-                        : "No amount"}
-                    </motion.span>
-                    <motion.span
-                      initial={{ scale: 0.92, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="px-2.5 py-0.5 rounded-full bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 font-medium"
-                    >
-                      {preview.clean_merchant}
-                    </motion.span>
-                    <motion.span
-                      initial={{ scale: 0.92, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/15 tabular-nums"
-                    >
-                      {preview.tx_date}
-                    </motion.span>
-                    {preview.suggested_category_name && (
-                      <motion.span
-                        initial={{ scale: 0.92, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="px-2.5 py-0.5 rounded-full bg-teal-400/20 text-teal-200 border border-teal-400/30 font-medium"
-                      >
-                        {preview.suggested_category_name} ({Math.round(preview.confidence * 100)}%)
-                      </motion.span>
-                    )}
-                  </>
-                )
-              )}
-            </motion.div>
+              <Plus className="w-3.5 h-3.5 text-[#F06D5B]" />
+              Quick Add
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onJumpToImport}
+              className="px-4 py-2 rounded-full bg-[#111322] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md hover:opacity-90 transition"
+            >
+              <UploadCloud className="w-3.5 h-3.5 text-[#F06D5B]" />
+              Import CSV
+            </button>
           )}
-        </AnimatePresence>
-      </header>
-    </div>
+
+          {/* Compact Export Pill */}
+          <div className="hidden lg:flex items-center warm-pill overflow-hidden text-xs">
+            <span className="px-2.5 py-2 text-[#8E8D8A] flex items-center border-r border-[#EAE7DC] dark:border-white/10">
+              <Download className="w-3.5 h-3.5" />
+            </span>
+            {(["xlsx", "csv", "pdf"] as const).map((fmt) => (
+              <a
+                key={fmt}
+                href={api.exportUrl(month, fmt)}
+                className="px-2.5 py-2 font-semibold uppercase hover:bg-[#EAE7DC]/50 dark:hover:bg-slate-800 text-[#111322] dark:text-slate-200 border-r last:border-r-0 border-[#EAE7DC] dark:border-white/10 transition"
+              >
+                {fmt}
+              </a>
+            ))}
+          </div>
+
+          {/* Notification Bell */}
+          <button
+            type="button"
+            onClick={onJumpToAlerts}
+            title="View Calm Alerts"
+            className="warm-pill relative p-2.5 text-[#111322] dark:text-slate-200 hover:bg-white transition"
+          >
+            <Bell className="w-4 h-4" />
+            {unreadAlertsCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E85A4F] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow">
+                {unreadAlertsCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Animated Live Quick-Entry Preview Pills */}
+      <AnimatePresence>
+        {(preview || error) && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16 }}
+            className="flex flex-wrap items-center gap-2 text-xs pl-1"
+          >
+            {error ? (
+              <span className="text-[#E85A4F] font-semibold">{error}</span>
+            ) : (
+              preview && (
+                <>
+                  <span className="text-[#8E8D8A] font-medium">Parsed:</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#047857] dark:text-emerald-300 font-semibold tabular-nums">
+                    {preview.amount != null
+                      ? `${preview.direction === "credit" ? "+" : "-"}${formatMoney(preview.amount, currency)}`
+                      : "No amount"}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FCE6E2] text-[#E85A4F] font-semibold">
+                    {preview.clean_merchant}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/80 text-[#8E8D8A] tabular-nums">
+                    {preview.tx_date}
+                  </span>
+                  {preview.suggested_category_name && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#111322] text-white font-medium">
+                      {preview.suggested_category_name} ({Math.round(preview.confidence * 100)}%)
+                    </span>
+                  )}
+                </>
+              )
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 };
