@@ -1,174 +1,30 @@
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 
+export const MODE_NAMES = [
+  "INTERFERENCE",
+  "SPIRAL VORTEX",
+  "DIAGONAL SHEAR",
+  "PULSE LATTICE",
+] as const;
+
 interface MonochromeFieldCanvasProps {
-  onCanvasPulse: (newSeed: string, coords: { x: number; y: number }) => void;
+  onTelemetryChange: (info: { modeName: string; seedHex: string }) => void;
   mutateTrigger: number;
 }
 
-const VERTEX_SHADER = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = vec4(position.xy, 0.0, 1.0);
-  }
-`;
-
-const FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  uniform float uTime;
-  uniform vec2 uResolution;
-  uniform vec2 uMouse;
-  uniform float uMouseVel;
-  uniform float uSeedA;
-  uniform float uSeedB;
-  uniform float uSeedMix;
-  uniform float uPulseTime;
-  uniform vec2 uPulseOrigin;
-
-  varying vec2 vUv;
-
-  float hash21(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    float a = hash21(i);
-    float b = hash21(i + vec2(1.0, 0.0));
-    float c = hash21(i + vec2(0.0, 1.0));
-    float d = hash21(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-  }
-
-  float fbm(vec2 p) {
-    float val = 0.0;
-    float amp = 0.5;
-    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-    for (int i = 0; i < 5; i++) {
-      val += amp * noise(p);
-      p = rot * p * 2.02 + vec2(17.1, 31.7);
-      amp *= 0.5;
-    }
-    return val;
-  }
-
-  // Multi-stage domain-warped height field with irrational time ratios
-  float fluidHeight(vec2 p, float seed, out vec2 rOut) {
-    float t1 = uTime * 0.11;
-    float t2 = uTime * 0.11 * 1.6180339;
-    float t3 = uTime * 0.11 * 2.7182818;
-
-    vec2 seedVec = vec2(seed * 0.37, seed * 0.71);
-
-    // Magnetic fluid wake near cursor
-    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
-    vec2 mouseP = uMouse * aspect * 1.15;
-    vec2 toMouse = p - mouseP;
-    float mDist = length(toMouse);
-    vec2 wake = -normalize(toMouse + 1e-4) * exp(-mDist * 1.65) * (0.28 + uMouseVel * 0.42);
-
-    // Expanding click shockwave ripple
-    float pAge = max(uTime - uPulseTime, 0.0);
-    vec2 pulseP = uPulseOrigin * aspect * 1.15;
-    float pDist = length(p - pulseP);
-    float front = pAge * 1.95;
-    float wave = exp(-pow(pDist - front, 2.0) * 10.0) * exp(-pAge * 0.75);
-    vec2 shockOffset = normalize(p - pulseP + 1e-4) * wave * 0.35;
-
-    vec2 pWarped = p + wake + shockOffset;
-
-    // Level 1 warp
-    vec2 q = vec2(
-      fbm(pWarped + seedVec + vec2(t1 * 0.4, -t2 * 0.25)),
-      fbm(pWarped + vec2(5.2, 1.3) - seedVec + vec2(-t2 * 0.3, t1 * 0.35))
-    );
-
-    // Level 2 warp
-    vec2 r = vec2(
-      fbm(pWarped + 3.5 * q + vec2(t1 * 0.13, t2 * 0.09) + vec2(1.7, 9.2)),
-      fbm(pWarped + 3.5 * q + vec2(-t3 * 0.08, t1 * 0.12) + vec2(8.3, 2.8))
-    );
-    rOut = r;
-
-    // Level 3 fluid height
-    float f = fbm(pWarped + 3.0 * r + vec2(t2 * 0.06, -t3 * 0.05));
-    return clamp(f + wave * 0.22, 0.0, 1.3);
-  }
-
-  void main() {
-    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
-    vec2 p = (vUv - 0.5) * aspect * 2.3;
-
-    float activeSeed = mix(uSeedA, uSeedB, uSeedMix);
-    vec2 rMain;
-    float f = fluidHeight(p, activeSeed, rMain);
-
-    // Central-difference surface normal for sculpted studio lighting
-    float eps = 0.0045;
-    vec2 dummy;
-    float fx = fluidHeight(p + vec2(eps, 0.0), activeSeed, dummy) - fluidHeight(p - vec2(eps, 0.0), activeSeed, dummy);
-    float fy = fluidHeight(p + vec2(0.0, eps), activeSeed, dummy) - fluidHeight(p - vec2(0.0, eps), activeSeed, dummy);
-    vec3 N = normalize(vec3(-fx / (2.0 * eps), -fy / (2.0 * eps), 1.25));
-
-    // Dynamic virtual studio key light responding to cursor
-    vec3 V = vec3(0.0, 0.0, 1.0);
-    vec3 L1 = normalize(vec3(0.55 + uMouse.x * 0.45, 0.65 + uMouse.y * 0.45, 0.9));
-    vec3 L2 = normalize(vec3(-0.7, -0.4, 0.6));
-
-    vec3 H1 = normalize(L1 + V);
-    vec3 H2 = normalize(L2 + V);
-
-    float diff = max(dot(N, L1), 0.0);
-    float spec1 = pow(max(dot(N, H1), 0.0), 46.0);
-    float spec2 = pow(max(dot(N, H2), 0.0), 28.0);
-    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
-
-    // Deep velvety obsidian valleys -> brushed titanium slopes -> liquid chrome ridges
-    float baseTone = mix(0.015, 0.16, smoothstep(0.18, 0.85, f));
-    float silkSheen = diff * 0.14 + length(rMain) * 0.04;
-    float chrome = spec1 * 0.72 + spec2 * 0.22 + fresnel * 0.34;
-
-    // Razor-thin fwidth anti-aliased architectural contour hairlines on crests
-    float contourPhase = f * 14.0;
-    float contourDist = abs(fract(contourPhase) - 0.5) / max(fwidth(contourPhase), 1e-4);
-    float contourLine = 1.0 - smoothstep(0.0, 1.35, contourDist);
-    float crestMask = smoothstep(0.36, 0.78, f);
-    float hairlines = contourLine * crestMask * 0.42;
-
-    float lum = baseTone + silkSheen + chrome + hairlines;
-
-    // Soft vignette keeping left/center hero text region dark and effortlessly legible
-    float heroScrim = smoothstep(0.05, 0.88, length((vUv - vec2(0.38, 0.52)) * vec2(1.1, 1.35)));
-    float edgeVignette = smoothstep(1.15, 0.22, length((vUv - 0.5) * 1.85));
-    lum *= mix(0.52, 1.0, heroScrim);
-    lum *= edgeVignette;
-
-    // Subtle monochrome dithering film grain to eliminate 8-bit banding
-    float grain = (hash21(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.016;
-    lum = clamp(lum + grain, 0.0, 1.0);
-
-    gl_FragColor = vec4(vec3(lum), 1.0);
-  }
-`;
-
 export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
-  onCanvasPulse,
+  onTelemetryChange,
   mutateTrigger,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef(mutateTrigger);
-  const pulseFnRef = useRef<((nx: number, ny: number) => void) | null>(null);
+  const impulseFnRef = useRef<((worldX: number, worldZ: number) => void) | null>(null);
 
   useEffect(() => {
     if (mutateTrigger !== triggerRef.current) {
       triggerRef.current = mutateTrigger;
-      pulseFnRef.current?.((Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2);
+      impulseFnRef.current?.((Math.random() - 0.3) * 6, (Math.random() - 0.5) * 5);
     }
   }, [mutateTrigger]);
 
@@ -180,7 +36,13 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
     const height = container.clientHeight || window.innerHeight;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    scene.background = new THREE.Color(0x050505);
+    scene.fog = new THREE.FogExp2(0x050505, 0.055);
+
+    // Elevated architectural 3/4 camera tilted right-to-left so left hero text has deep negative space
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    camera.position.set(-8.2, 8.8, 12.2);
+    camera.lookAt(2.4, 0.5, -0.8);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -188,74 +50,142 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
     });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
-    const initialSeed = Math.random() * 100.0;
-    const uniforms = {
-      uTime: { value: 0 },
-      uResolution: { value: new THREE.Vector2(width, height) },
-      uMouse: { value: new THREE.Vector2(0, 0) },
-      uMouseVel: { value: 0 },
-      uSeedA: { value: initialSeed },
-      uSeedB: { value: initialSeed },
-      uSeedMix: { value: 1.0 },
-      uPulseTime: { value: -10.0 },
-      uPulseOrigin: { value: new THREE.Vector2(0, 0) },
-    };
+    // Studio Monochrome Lighting
+    const ambient = new THREE.AmbientLight(0xffffff, 0.22);
+    scene.add(ambient);
 
-    const quadGeo = new THREE.PlaneGeometry(2, 2);
-    const quadMat = new THREE.ShaderMaterial({
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
-      uniforms,
-      depthWrite: false,
-      depthTest: false,
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
+    keyLight.position.set(6, 14, 8);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xe5e5e5, 1.8);
+    rimLight.position.set(-10, 6, -9);
+    scene.add(rimLight);
+
+    const cursorLight = new THREE.PointLight(0xffffff, 6.0, 12, 1.6);
+    cursorLight.position.set(2, 3.2, 0);
+    scene.add(cursorLight);
+
+    // 36 x 24 Architectural Monolith Grid
+    const cols = 36;
+    const rows = 24;
+    const total = cols * rows;
+    const spacing = 0.56;
+
+    const boxGeo = new THREE.BoxGeometry(0.42, 1.0, 0.42);
+    // Anchor base at y=0 so columns rise cleanly upward
+    boxGeo.translate(0, 0.5, 0);
+
+    // Base color 0xffffff so setColorAt() directly controls matte charcoal (#1A1A1A) -> silver (#F5F5F5)
+    const boxMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      metalness: 0.72,
+      roughness: 0.28,
     });
-    const quad = new THREE.Mesh(quadGeo, quadMat);
-    scene.add(quad);
 
-    const targetMouse = new THREE.Vector2(0, 0);
-    const prevMouse = new THREE.Vector2(0, 0);
-    let velocity = 0;
-    let seedBlending = false;
+    const instanced = new THREE.InstancedMesh(boxGeo, boxMat, total);
+    instanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+    // Offset grid slightly right/back so left hero area breathes cleanly in dark fog
+    const offsetX = 2.6;
+    const offsetZ = -0.6;
+    const posX = new Float32Array(total);
+    const posZ = new Float32Array(total);
+    const heights = new Float32Array(total);
+    const velocities = new Float32Array(total);
+    const tiltsX = new Float32Array(total);
+    const tiltsZ = new Float32Array(total);
+    const wakeEnergy = new Float32Array(total);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        posX[idx] = (c - (cols - 1) / 2) * spacing + offsetX;
+        posZ[idx] = (r - (rows - 1) / 2) * spacing + offsetZ;
+        heights[idx] = 0.35;
+      }
+    }
+
+    scene.add(instanced);
+
+    // State for 4 unpredictable cross-fading modes + click shockwaves
+    let modeA = 0;
+    let modeB = 1;
+    let modeBlend = 0;
+    let seedVal = Math.random() * 100.0;
+    let autoSwitchTimer = 0;
+
+    interface Shockwave {
+      x: number;
+      z: number;
+      birthTime: number;
+    }
+    const shockwaves: Shockwave[] = [];
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2(99, 99);
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const cursorWorld = new THREE.Vector3(2.4, 0, -0.5);
+    const smoothCursor = new THREE.Vector3(2.4, 0, -0.5);
+    let hasPointer = false;
+
+    const emitTelemetry = (modeIdx: number, sVal: number) => {
+      const hex =
+        "0x" + Math.floor((sVal % 100) * 65535).toString(16).toUpperCase().padStart(6, "0");
+      onTelemetryChange({
+        modeName: MODE_NAMES[modeIdx % MODE_NAMES.length],
+        seedHex: hex,
+      });
+    };
+    emitTelemetry(modeA, seedVal);
 
     const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
-      targetMouse.set(nx, ny);
+      pointerNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      hasPointer = true;
+      raycaster.setFromCamera(pointerNdc, camera);
+      raycaster.ray.intersectPlane(groundPlane, cursorWorld);
     };
 
-    const triggerPulse = (nx: number, ny: number) => {
-      uniforms.uPulseTime.value = uniforms.uTime.value;
-      uniforms.uPulseOrigin.value.set(nx, ny);
-      // Cross-fade current seed into new chaotic seed
-      const currentEffective =
-        uniforms.uSeedA.value +
-        (uniforms.uSeedB.value - uniforms.uSeedA.value) * uniforms.uSeedMix.value;
-      uniforms.uSeedA.value = currentEffective;
-      const nextSeed = Math.random() * 100.0;
-      uniforms.uSeedB.value = nextSeed;
-      uniforms.uSeedMix.value = 0.0;
-      seedBlending = true;
+    const fireImpulse = (wx: number, wz: number) => {
+      shockwaves.push({ x: wx, z: wz, birthTime: clock.getElapsedTime() });
+      if (shockwaves.length > 4) shockwaves.shift();
 
-      const hex =
-        "0x" + Math.floor(nextSeed * 65535).toString(16).toUpperCase().padStart(6, "0");
-      onCanvasPulse(hex, { x: Number(nx.toFixed(2)), y: Number(ny.toFixed(2)) });
+      // Mutate mode & stochastic seed
+      modeA = modeB;
+      modeB = (modeB + 1 + Math.floor(Math.random() * 2)) % 4;
+      modeBlend = 0;
+      autoSwitchTimer = 0;
+      seedVal = Math.random() * 100.0;
+      emitTelemetry(modeB, seedVal);
     };
-    pulseFnRef.current = triggerPulse;
+    impulseFnRef.current = fireImpulse;
 
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && target.closest("button, a, input")) return;
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
-      triggerPulse(nx, ny);
+      const ndc = new THREE.Vector2(
+        (e.clientX / window.innerWidth) * 2 - 1,
+        -(e.clientY / window.innerHeight) * 2 + 1
+      );
+      const hit = new THREE.Vector3();
+      raycaster.setFromCamera(ndc, camera);
+      if (raycaster.ray.intersectPlane(groundPlane, hit)) {
+        fireImpulse(hit.x, hit.z);
+      } else {
+        fireImpulse(2.0, 0.0);
+      }
     };
 
     const onResize = () => {
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
-      uniforms.uResolution.value.set(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
 
@@ -263,25 +193,153 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
     window.addEventListener("click", onClick);
     window.addEventListener("resize", onResize);
 
+    const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+    const restColor = new THREE.Color(0x1a1a1a);
+    const midColor = new THREE.Color(0x737373);
+    const peakColor = new THREE.Color(0xf5f5f5);
+
+    const evalModeHeight = (mode: number, x: number, z: number, t: number, s: number): number => {
+      const rx = x - offsetX;
+      const rz = z - offsetZ;
+      if (mode === 0) {
+        // MODE 0 — Interference Ripples (irrational 1.0 & 1.618 ratios)
+        const e1x = Math.sin(t * 0.45 + s) * 3.8;
+        const e1z = Math.cos(t * 0.38 * 1.618 + s) * 2.6;
+        const e2x = Math.cos(t * 0.31 * 1.618 - s) * 4.2;
+        const e2z = Math.sin(t * 0.52 + s * 0.7) * 2.8;
+        const d1 = Math.hypot(rx - e1x, rz - e1z);
+        const d2 = Math.hypot(rx - e2x, rz - e2z);
+        return 0.65 + 0.55 * Math.sin(d1 * 1.15 - t * 2.4) + 0.45 * Math.sin(d2 * 1.15 * 1.618 - t * 1.9);
+      }
+      if (mode === 1) {
+        // MODE 1 — Spiral Vortex
+        const r = Math.hypot(rx, rz);
+        const theta = Math.atan2(rz, rx);
+        return 0.75 + 0.72 * Math.sin(theta * 3.0 - r * 0.85 + t * 1.8 + s * 0.2);
+      }
+      if (mode === 2) {
+        // MODE 2 — Diagonal Shear Tectonics
+        const diag = rx * 0.72 + rz * 0.68;
+        const step = Math.floor((diag + t * 1.1 + s) * 0.85) * 0.35;
+        return 0.45 + Math.abs(Math.sin(step + rx * 0.15)) * 1.35;
+      }
+      // MODE 3 — Stochastic Pulse Lattice
+      const qx = Math.sin(rx * 0.55 + t * 1.3 + s) * Math.cos(rz * 0.62 - t * 1.1 * 1.618);
+      const qz = Math.sin((rx - rz) * 0.42 + t * 0.9 * 2.718);
+      return 0.7 + (qx * 0.75 + qz * 0.45);
+    };
+
     const clock = new THREE.Clock();
     let rafId = 0;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      uniforms.uTime.value += dt;
+      const dt = Math.min(clock.getDelta(), 0.04);
+      const t = clock.getElapsedTime();
 
-      prevMouse.copy(uniforms.uMouse.value);
-      uniforms.uMouse.value.lerp(targetMouse, 0.075);
-      const moved = uniforms.uMouse.value.distanceTo(prevMouse);
-      velocity = velocity * 0.9 + Math.min(moved * 22.0, 2.0) * 0.1;
-      uniforms.uMouseVel.value = velocity;
+      // Slow organic mode cross-fading every ~11s
+      autoSwitchTimer += dt;
+      if (autoSwitchTimer > 11.0) {
+        autoSwitchTimer = 0;
+        modeA = modeB;
+        modeB = (modeB + 1) % 4;
+        modeBlend = 0;
+        emitTelemetry(modeB, seedVal);
+      }
+      if (modeBlend < 1.0) {
+        modeBlend = Math.min(modeBlend + dt * 0.45, 1.0);
+      }
 
-      if (seedBlending) {
-        uniforms.uSeedMix.value = Math.min(uniforms.uSeedMix.value + dt * 0.85, 1.0);
-        if (uniforms.uSeedMix.value >= 1.0) {
-          seedBlending = false;
+      if (hasPointer) {
+        smoothCursor.lerp(cursorWorld, 0.14);
+        cursorLight.position.set(smoothCursor.x, 3.2, smoothCursor.z);
+      }
+
+      // Prune expired shockwaves
+      while (shockwaves.length > 0 && t - shockwaves[0].birthTime > 4.5) {
+        shockwaves.shift();
+      }
+
+      const stiffness = 115.0;
+      const damping = 11.5;
+
+      for (let i = 0; i < total; i++) {
+        const x = posX[i];
+        const z = posZ[i];
+
+        const hA = evalModeHeight(modeA, x, z, t, seedVal);
+        const hB = evalModeHeight(modeB, x, z, t, seedVal);
+        let targetH = Math.max(0.22, hA + (hB - hA) * modeBlend);
+
+        let targetTiltX = 0;
+        let targetTiltZ = 0;
+
+        // Cursor magnetism + decaying wake within radius 4.2
+        if (hasPointer) {
+          const dx = smoothCursor.x - x;
+          const dz = smoothCursor.z - z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 4.2) {
+            const influence = Math.pow(1.0 - dist / 4.2, 1.6);
+            wakeEnergy[i] = Math.max(wakeEnergy[i], influence);
+            targetH += influence * 1.45;
+            if (dist > 0.05) {
+              targetTiltZ -= (dx / dist) * influence * 0.22;
+              targetTiltX += (dz / dist) * influence * 0.22;
+            }
+          }
         }
+        wakeEnergy[i] *= Math.exp(-dt * 2.2);
+        targetH += wakeEnergy[i] * 0.35;
+
+        // Shockwave impulse rings
+        for (let s = 0; s < shockwaves.length; s++) {
+          const sw = shockwaves[s];
+          const age = t - sw.birthTime;
+          const ringR = age * 9.5;
+          const dSw = Math.hypot(x - sw.x, z - sw.z);
+          const ringBand = Math.exp(-Math.pow(dSw - ringR, 2.0) * 0.55) * Math.exp(-age * 0.75);
+          if (ringBand > 0.02) {
+            targetH += ringBand * 2.2;
+            velocities[i] += ringBand * 12.0 * dt;
+          }
+        }
+
+        // Spring physics per monolith
+        const force = (targetH - heights[i]) * stiffness - velocities[i] * damping;
+        velocities[i] += force * dt;
+        heights[i] = Math.max(0.18, heights[i] + velocities[i] * dt);
+
+        tiltsX[i] += (targetTiltX - tiltsX[i]) * 0.14;
+        tiltsZ[i] += (targetTiltZ - tiltsZ[i]) * 0.14;
+
+        dummy.position.set(x, 0, z);
+        dummy.rotation.set(tiltsX[i], 0, tiltsZ[i]);
+        dummy.scale.set(1, heights[i], 1);
+        dummy.updateMatrix();
+        instanced.setMatrixAt(i, dummy.matrix);
+
+        // Luminance modulation: deep matte charcoal (#1A1A1A) -> brushed silver (#737373) -> white (#F5F5F5)
+        const energy = Math.min(Math.max((heights[i] - 0.35) / 2.2 + wakeEnergy[i] * 0.35, 0), 1);
+        if (energy < 0.5) {
+          color.copy(restColor).lerp(midColor, energy * 2.0);
+        } else {
+          color.copy(midColor).lerp(peakColor, (energy - 0.5) * 2.0);
+        }
+        instanced.setColorAt(i, color);
+      }
+
+      instanced.instanceMatrix.needsUpdate = true;
+      if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
+
+      // Subtle damped camera parallax
+      if (hasPointer) {
+        const targetCamX = -8.2 + pointerNdc.x * 0.45;
+        const targetCamY = 8.8 + pointerNdc.y * 0.35;
+        camera.position.x += (targetCamX - camera.position.x) * 0.04;
+        camera.position.y += (targetCamY - camera.position.y) * 0.04;
+        camera.lookAt(2.4, 0.5, -0.8);
       }
 
       renderer.render(scene, camera);
@@ -294,8 +352,8 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("click", onClick);
       window.removeEventListener("resize", onResize);
-      quadGeo.dispose();
-      quadMat.dispose();
+      boxGeo.dispose();
+      boxMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
