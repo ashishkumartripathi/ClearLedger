@@ -88,86 +88,86 @@ export const CommandBar: React.FC<CommandBarProps> = ({
     <header className="w-full pt-6 pb-2 flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         {/* Left: Bold Editorial Page Title */}
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#111322] dark:text-white">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#0C1B18] dark:text-white">
           {title}
         </h1>
 
         {/* Center: Floating White Pill Month Selector + Airy Quick Add Input */}
         <div className="flex-1 min-w-[260px] max-w-2xl flex flex-wrap items-center gap-2.5">
           <div className="warm-pill flex items-center gap-1.5 px-3.5 py-2 text-xs">
-            <Calendar className="w-3.5 h-3.5 text-[#E85A4F]" />
+            <Calendar className="w-3.5 h-3.5 text-[#0D9488]" />
             <input
               type="month"
               value={month}
               onChange={(e) => onMonthChange(e.target.value)}
-              className="bg-transparent text-[#111322] dark:text-slate-100 font-semibold focus:outline-none tabular-nums"
+              className="bg-transparent text-[#0C1B18] dark:text-slate-100 font-semibold focus:outline-none tabular-nums"
             />
           </div>
 
           <form onSubmit={handleSubmit} className="flex-1 min-w-[210px]">
-            <div className="warm-pill relative flex items-center transition-all focus-within:ring-2 focus-within:ring-[#E85A4F]/35">
-              <Command className="w-3.5 h-3.5 text-[#8E8D8A] absolute left-3.5 pointer-events-none" />
+            <div className="warm-pill relative flex items-center transition-all focus-within:ring-2 focus-within:ring-[#0D9488]/35">
+              <Command className="w-3.5 h-3.5 text-[#5C6F68] absolute left-3.5 pointer-events-none" />
               <input
                 ref={inputRef}
                 type="text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder='Quick add: "380 coffee blue tokai"'
-                className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-transparent text-[#111322] dark:text-slate-100 placeholder:text-[#8E8D8A] focus:outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-transparent text-[#0C1B18] dark:text-slate-100 placeholder:text-[#5C6F68] focus:outline-none"
               />
             </div>
           </form>
         </div>
 
-        {/* Right: Solid #111322 Pill CTA + Export Chips + Notification Bell */}
+        {/* Right: Solid #0C1B18 Pill CTA + Export Chips + Notification Bell */}
         <div className="flex items-center gap-2.5">
           {text.trim() ? (
             <button
               type="button"
               onClick={() => void submitQuick()}
               disabled={submitting}
-              className="px-4 py-2 rounded-full bg-[#111322] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md hover:opacity-90 transition disabled:opacity-50"
+              className="px-4 py-2 rounded-full bg-[#0C1B18] hover:bg-[#152C27] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition disabled:opacity-50"
             >
-              <Plus className="w-3.5 h-3.5 text-[#F06D5B]" />
+              <Plus className="w-3.5 h-3.5 text-[#10B981]" />
               Quick Add
             </button>
           ) : (
             <button
               type="button"
               onClick={onJumpToImport}
-              className="px-4 py-2 rounded-full bg-[#111322] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md hover:opacity-90 transition"
+              className="px-4 py-2 rounded-full bg-[#0C1B18] hover:bg-[#152C27] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition"
             >
-              <UploadCloud className="w-3.5 h-3.5 text-[#F06D5B]" />
+              <UploadCloud className="w-3.5 h-3.5 text-[#10B981]" />
               Import CSV
             </button>
           )}
 
           {/* Compact Export Pill */}
           <div className="hidden lg:flex items-center warm-pill overflow-hidden text-xs">
-            <span className="px-2.5 py-2 text-[#8E8D8A] flex items-center border-r border-[#EAE7DC] dark:border-white/10">
+            <span className="px-2.5 py-2 text-[#5C6F68] flex items-center border-r border-[#C7D3CC]/60 dark:border-white/10">
               <Download className="w-3.5 h-3.5" />
             </span>
             {(["xlsx", "csv", "pdf"] as const).map((fmt) => (
               <a
                 key={fmt}
                 href={api.exportUrl(month, fmt)}
-                className="px-2.5 py-2 font-semibold uppercase hover:bg-[#EAE7DC]/50 dark:hover:bg-slate-800 text-[#111322] dark:text-slate-200 border-r last:border-r-0 border-[#EAE7DC] dark:border-white/10 transition"
+                className="px-2.5 py-2 font-semibold uppercase hover:bg-[#DFF3EC]/60 dark:hover:bg-slate-800 text-[#0C1B18] dark:text-slate-200 border-r last:border-r-0 border-[#C7D3CC]/60 dark:border-white/10 transition"
               >
                 {fmt}
               </a>
             ))}
           </div>
 
-          {/* Notification Bell */}
+          {/* Notification Bell with Burnished Amber-Copper Badge */}
           <button
             type="button"
             onClick={onJumpToAlerts}
             title="View Calm Alerts"
-            className="warm-pill relative p-2.5 text-[#111322] dark:text-slate-200 hover:bg-white transition"
+            className="warm-pill relative p-2.5 text-[#0C1B18] dark:text-slate-200 hover:bg-white transition"
           >
             <Bell className="w-4 h-4" />
             {unreadAlertsCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E85A4F] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-r from-[#D97706] to-[#EA580C] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow">
                 {unreadAlertsCount}
               </span>
             )}
@@ -186,24 +186,24 @@ export const CommandBar: React.FC<CommandBarProps> = ({
             className="flex flex-wrap items-center gap-2 text-xs pl-1"
           >
             {error ? (
-              <span className="text-[#E85A4F] font-semibold">{error}</span>
+              <span className="text-[#B45309] font-semibold">{error}</span>
             ) : (
               preview && (
                 <>
-                  <span className="text-[#8E8D8A] font-medium">Parsed:</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#047857] dark:text-emerald-300 font-semibold tabular-nums">
+                  <span className="text-[#5C6F68] font-medium">Parsed:</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#DFF3EC] text-[#0F766E] font-semibold tabular-nums">
                     {preview.amount != null
                       ? `${preview.direction === "credit" ? "+" : "-"}${formatMoney(preview.amount, currency)}`
                       : "No amount"}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FCE6E2] text-[#E85A4F] font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FEF0D8] text-[#B45309] font-semibold">
                     {preview.clean_merchant}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/80 text-[#8E8D8A] tabular-nums">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/80 text-[#5C6F68] tabular-nums">
                     {preview.tx_date}
                   </span>
                   {preview.suggested_category_name && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#111322] text-white font-medium">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#0C1B18] text-white font-medium">
                       {preview.suggested_category_name} ({Math.round(preview.confidence * 100)}%)
                     </span>
                   )}

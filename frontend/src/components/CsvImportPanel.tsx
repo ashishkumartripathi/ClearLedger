@@ -47,10 +47,10 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
       <div className="warm-card p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[#111322] dark:text-white">
+            <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white">
               Smart CSV Dropzone
             </h3>
-            <p className="text-xs text-[#8E8D8A]">
+            <p className="text-xs text-[#5C6F68]">
               Auto-detects date, narration, signed amount or split debit/credit columns
             </p>
           </div>
@@ -59,9 +59,9 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
               type="button"
               onClick={onSeedDemo}
               disabled={busyDemo}
-              className="px-3.5 py-1.5 rounded-full bg-[#111322] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:opacity-90 transition"
+              className="px-3.5 py-1.5 rounded-full bg-[#0C1B18] hover:bg-[#152C27] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#F06D5B]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#10B981]" />
               Load 90-Day Demo
             </button>
           )}
@@ -82,8 +82,8 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
           onClick={() => fileRef.current?.click()}
           className={`border-2 border-dashed rounded-2xl p-7 text-center cursor-pointer transition-all ${
             dragging
-              ? "border-[#E85A4F] bg-[#FCE6E2]/40"
-              : "border-[#D8C3A5] dark:border-white/15 bg-white/60 dark:bg-slate-950/30 hover:border-[#E85A4F]"
+              ? "border-[#0D9488] bg-[#DFF3EC]/45"
+              : "border-[#9EB5AA] dark:border-white/15 bg-white/60 dark:bg-slate-950/30 hover:border-[#0D9488]"
           }`}
         >
           <input
@@ -97,30 +97,30 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
               e.target.value = "";
             }}
           />
-          <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#FCE6E2] text-[#E85A4F] flex items-center justify-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#DFF3EC] text-[#0F766E] flex items-center justify-center">
             <UploadCloud className="w-6 h-6" />
           </div>
-          <p className="text-xs font-bold text-[#111322] dark:text-slate-200">
+          <p className="text-xs font-bold text-[#0C1B18] dark:text-slate-200">
             {uploading ? "Parsing & categorizing CSV..." : "Drop bank CSV here or click to browse"}
           </p>
-          <p className="text-[11px] text-[#8E8D8A] mt-1">
+          <p className="text-[11px] text-[#5C6F68] mt-1">
             Processed 100% locally · SHA-256 deduplicated
           </p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-2xl bg-[#FCE6E2] text-[#E85A4F] text-xs font-medium">
+          <div className="p-3 rounded-2xl bg-[#FEF0D8] text-[#B45309] text-xs font-medium">
             {error}
           </div>
         )}
 
         {result && (
-          <div className="p-3.5 rounded-2xl bg-[#10B981]/10 border border-[#10B981]/25 text-xs space-y-1">
-            <div className="flex items-center gap-1.5 font-bold text-[#047857] dark:text-emerald-300">
+          <div className="p-3.5 rounded-2xl bg-[#DFF3EC] text-xs space-y-1">
+            <div className="flex items-center gap-1.5 font-bold text-[#0F766E]">
               <CheckCircle2 className="w-4 h-4" />
               Imported {result.filename}
             </div>
-            <div className="text-[#047857]/80 dark:text-emerald-400 tabular-nums">
+            <div className="text-[#0F766E]/85 tabular-nums">
               {result.rows_inserted} inserted · {result.rows_deduped} duplicates skipped ·{" "}
               {result.needs_review_count} needs review · {result.alerts_created} alerts found
             </div>
@@ -131,16 +131,16 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
       {/* Import History + Undo Import */}
       <div className="warm-card p-6 space-y-4">
         <div>
-          <h3 className="text-sm font-bold text-[#111322] dark:text-white">
+          <h3 className="text-sm font-bold text-[#0C1B18] dark:text-white">
             Import History
           </h3>
-          <p className="text-xs text-[#8E8D8A]">
+          <p className="text-xs text-[#5C6F68]">
             1-click Undo Import removes the entire batch and its transactions cleanly
           </p>
         </div>
 
         {batches.length === 0 ? (
-          <div className="py-12 text-center text-xs text-[#8E8D8A]">
+          <div className="py-12 text-center text-xs text-[#5C6F68]">
             No CSV batches imported yet.
           </div>
         ) : (
@@ -151,14 +151,14 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
                 className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/85 dark:bg-slate-950/40 shadow-sm text-xs"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="p-2 rounded-xl bg-[#FCE6E2] text-[#E85A4F] shrink-0">
+                  <span className="p-2 rounded-xl bg-[#DFF3EC] text-[#0F766E] shrink-0">
                     <FileSpreadsheet className="w-4 h-4" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-bold text-[#111322] dark:text-slate-200 truncate">
+                    <div className="font-bold text-[#0C1B18] dark:text-slate-200 truncate">
                       {b.filename}
                     </div>
-                    <div className="text-[11px] text-[#8E8D8A] tabular-nums">
+                    <div className="text-[11px] text-[#5C6F68] tabular-nums">
                       {b.rows_inserted} inserted · {b.rows_deduped} skipped
                     </div>
                   </div>
@@ -167,7 +167,7 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => handleUndo(b.id)}
-                  className="warm-pill px-3 py-1.5 hover:bg-[#FCE6E2] hover:text-[#E85A4F] text-[11px] font-semibold flex items-center gap-1 shrink-0 transition"
+                  className="warm-pill px-3 py-1.5 hover:bg-[#FEF0D8] hover:text-[#B45309] text-[11px] font-semibold flex items-center gap-1 shrink-0 transition"
                 >
                   <Trash2 className="w-3 h-3" />
                   Undo Import

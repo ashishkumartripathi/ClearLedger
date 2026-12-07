@@ -152,25 +152,28 @@ export const Dashboard: React.FC = () => {
   const unreadAlertsCount = summary?.unread_alerts_count ?? 0;
 
   return (
-    <div className="relative min-h-screen flex bg-[#F2EFE9] dark:bg-slate-950 text-[#111322] dark:text-slate-100">
-      {/* Ultra-Subtle Warm Ambient Light Orbs */}
+    <div className="relative min-h-screen flex bg-[#EFF3F0] dark:bg-slate-950 text-[#0C1B18] dark:text-slate-100">
+      {/* Subtle Multi-Tone Ambient Mesh Backdrop */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        {/* Top-left: Soft Viridian/Teal */}
         <div
-          className="animate-aurora-a absolute -top-28 -left-20 w-[560px] h-[560px] rounded-full blur-3xl opacity-100 dark:opacity-20"
+          className="animate-aurora-a absolute -top-28 -left-20 w-[580px] h-[580px] rounded-full blur-3xl opacity-100 dark:opacity-25"
           style={{
-            background: "radial-gradient(circle, rgba(216, 195, 165, 0.25) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(13, 148, 136, 0.11) 0%, transparent 70%)",
           }}
         />
+        {/* Top-right: Champagne Amber */}
         <div
           className="animate-aurora-b absolute top-1/4 -right-24 w-[540px] h-[540px] rounded-full blur-3xl opacity-100 dark:opacity-20"
           style={{
-            background: "radial-gradient(circle, rgba(233, 128, 116, 0.10) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(217, 119, 6, 0.08) 0%, transparent 70%)",
           }}
         />
+        {/* Bottom-center: Cool Slate-Mint */}
         <div
-          className="animate-aurora-c absolute -bottom-32 left-1/3 w-[620px] h-[480px] rounded-full blur-3xl opacity-100 dark:opacity-15"
+          className="animate-aurora-c absolute -bottom-32 left-1/3 w-[620px] h-[480px] rounded-full blur-3xl opacity-100 dark:opacity-20"
           style={{
-            background: "radial-gradient(circle, rgba(234, 231, 220, 0.70) 0%, transparent 75%)",
+            background: "radial-gradient(circle, rgba(16, 185, 129, 0.09) 0%, transparent 75%)",
           }}
         />
       </div>
