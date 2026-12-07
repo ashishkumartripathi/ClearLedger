@@ -2,146 +2,158 @@ import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 interface MonochromeFieldCanvasProps {
-  seedHex: string;
   onCanvasPulse: (newSeed: string, coords: { x: number; y: number }) => void;
   mutateTrigger: number;
 }
 
 const VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
   uniform float uTime;
-  uniform float uSeed;
+  uniform vec2 uResolution;
   uniform vec2 uMouse;
-  uniform float uMouseVelocity;
+  uniform float uMouseVel;
+  uniform float uSeedA;
+  uniform float uSeedB;
+  uniform float uSeedMix;
   uniform float uPulseTime;
   uniform vec2 uPulseOrigin;
 
-  varying float vElevation;
-  varying float vDisturbance;
   varying vec2 vUv;
 
-  // 3D Simplex Noise (Ashima Arts)
-  vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-  vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-  vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
-  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
-
-  float snoise(vec3 v) {
-    const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
-    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-    vec3 i  = floor(v + dot(v, C.yyy));
-    vec3 x0 = v - i + dot(i, C.xxx);
-    vec3 g = step(x0.yzx, x0.xyz);
-    vec3 l = 1.0 - g;
-    vec3 i1 = min(g.xyz, l.zxy);
-    vec3 i2 = max(g.xyz, l.zxy);
-    vec3 x1 = x0 - i1 + C.xxx;
-    vec3 x2 = x0 - i2 + C.yyy;
-    vec3 x3 = x0 - D.yyy;
-    i = mod289(i);
-    vec4 p = permute(permute(permute(
-              i.z + vec4(0.0, i1.z, i2.z, 1.0))
-            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
-            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-    float n_ = 0.142857142857;
-    vec3 ns = n_ * D.wyz - D.xzx;
-    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
-    vec4 x_ = floor(j * ns.z);
-    vec4 y_ = floor(j - 7.0 * x_);
-    vec4 x = x_ * ns.x + ns.yyyy;
-    vec4 y = y_ * ns.x + ns.yyyy;
-    vec4 h = 1.0 - abs(x) - abs(y);
-    vec4 b0 = vec4(x.xy, y.xy);
-    vec4 b1 = vec4(x.zw, y.zw);
-    vec4 s0 = floor(b0) * 2.0 + 1.0;
-    vec4 s1 = floor(b1) * 2.0 + 1.0;
-    vec4 sh = -step(h, vec4(0.0));
-    vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
-    vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
-    vec3 p0 = vec3(a0.xy, h.x);
-    vec3 p1 = vec3(a0.zw, h.y);
-    vec3 p2 = vec3(a1.xy, h.z);
-    vec3 p3 = vec3(a1.zw, h.w);
-    vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
-    p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-    vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
-    m = m * m;
-    return 42.0 * dot(m * m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
   }
 
-  float fbm(vec3 p) {
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  float fbm(vec2 p) {
     float val = 0.0;
     float amp = 0.5;
-    float freq = 1.0;
-    for (int i = 0; i < 4; i++) {
-      val += amp * snoise(p * freq);
-      freq *= 2.03;
+    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+    for (int i = 0; i < 5; i++) {
+      val += amp * noise(p);
+      p = rot * p * 2.02 + vec2(17.1, 31.7);
       amp *= 0.5;
     }
     return val;
   }
 
-  void main() {
-    vUv = uv;
-    vec3 pos = position;
+  // Multi-stage domain-warped height field with irrational time ratios
+  float fluidHeight(vec2 p, float seed, out vec2 rOut) {
+    float t1 = uTime * 0.11;
+    float t2 = uTime * 0.11 * 1.6180339;
+    float t3 = uTime * 0.11 * 2.7182818;
 
-    // Irrational time multipliers (1.0, 1.618, 2.718) so field never loops
-    float t1 = uTime * 0.14;
-    float t2 = uTime * 0.14 * 1.6180339;
-    float t3 = uTime * 0.14 * 2.7182818;
+    vec2 seedVec = vec2(seed * 0.37, seed * 0.71);
 
-    // Domain warping
-    vec3 q = vec3(
-      fbm(vec3(pos.xy * 0.28 + uSeed, t1)),
-      fbm(vec3(pos.xy * 0.28 + vec2(5.2, 1.3) - uSeed, t2)),
-      t3 * 0.25
+    // Magnetic fluid wake near cursor
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    vec2 mouseP = uMouse * aspect * 1.15;
+    vec2 toMouse = p - mouseP;
+    float mDist = length(toMouse);
+    vec2 wake = -normalize(toMouse + 1e-4) * exp(-mDist * 1.65) * (0.28 + uMouseVel * 0.42);
+
+    // Expanding click shockwave ripple
+    float pAge = max(uTime - uPulseTime, 0.0);
+    vec2 pulseP = uPulseOrigin * aspect * 1.15;
+    float pDist = length(p - pulseP);
+    float front = pAge * 1.95;
+    float wave = exp(-pow(pDist - front, 2.0) * 10.0) * exp(-pAge * 0.75);
+    vec2 shockOffset = normalize(p - pulseP + 1e-4) * wave * 0.35;
+
+    vec2 pWarped = p + wake + shockOffset;
+
+    // Level 1 warp
+    vec2 q = vec2(
+      fbm(pWarped + seedVec + vec2(t1 * 0.4, -t2 * 0.25)),
+      fbm(pWarped + vec2(5.2, 1.3) - seedVec + vec2(-t2 * 0.3, t1 * 0.35))
     );
 
-    float ridge = fbm(vec3(pos.xy * 0.32 + q.xy * 1.65, t1 * 0.7));
+    // Level 2 warp
+    vec2 r = vec2(
+      fbm(pWarped + 3.5 * q + vec2(t1 * 0.13, t2 * 0.09) + vec2(1.7, 9.2)),
+      fbm(pWarped + 3.5 * q + vec2(-t3 * 0.08, t1 * 0.12) + vec2(8.3, 2.8))
+    );
+    rOut = r;
 
-    // Cursor gravity attractor
-    vec2 mouseWorld = uMouse * 7.5;
-    float dMouse = length(pos.xy - mouseWorld);
-    float gravity = exp(-dMouse * 0.35) * (0.9 + uMouseVelocity * 1.4);
-
-    // Click impulse shockwave
-    float elapsed = max(uTime - uPulseTime, 0.0);
-    vec2 pulseWorld = uPulseOrigin * 7.5;
-    float dPulse = length(pos.xy - pulseWorld);
-    float waveFront = elapsed * 6.5;
-    float shock = exp(-pow(dPulse - waveFront, 2.0) * 0.65) * exp(-elapsed * 0.85) * 1.45;
-    float ripple = sin((dPulse - waveFront) * 3.5) * shock;
-
-    float elevation = ridge * 1.65 + gravity * 0.95 + ripple;
-    pos.z += elevation;
-
-    vElevation = elevation;
-    vDisturbance = gravity + abs(ripple);
-
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+    // Level 3 fluid height
+    float f = fbm(pWarped + 3.0 * r + vec2(t2 * 0.06, -t3 * 0.05));
+    return clamp(f + wave * 0.22, 0.0, 1.3);
   }
-`;
-
-const FRAGMENT_SHADER = /* glsl */ `
-  uniform float uTime;
-  varying float vElevation;
-  varying float vDisturbance;
-  varying vec2 vUv;
 
   void main() {
-    // Pure monochrome contour ridges & moire interference
-    float contour = abs(fract(vElevation * 4.2) - 0.5) * 2.0;
-    float line = smoothstep(0.0, 0.22, contour);
-    float ridgeGlow = smoothstep(-0.6, 1.8, vElevation);
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    vec2 p = (vUv - 0.5) * aspect * 2.3;
 
-    // Radial vignette fade to pure black at edges
-    float edgeDist = length(vUv - 0.5) * 2.0;
-    float vignette = smoothstep(1.15, 0.25, edgeDist);
+    float activeSeed = mix(uSeedA, uSeedB, uSeedMix);
+    vec2 rMain;
+    float f = fluidHeight(p, activeSeed, rMain);
 
-    float lum = mix(0.06, 0.62, ridgeGlow) * (0.35 + 0.65 * (1.0 - line));
-    lum += vDisturbance * 0.32;
-    lum *= vignette;
+    // Central-difference surface normal for sculpted studio lighting
+    float eps = 0.0045;
+    vec2 dummy;
+    float fx = fluidHeight(p + vec2(eps, 0.0), activeSeed, dummy) - fluidHeight(p - vec2(eps, 0.0), activeSeed, dummy);
+    float fy = fluidHeight(p + vec2(0.0, eps), activeSeed, dummy) - fluidHeight(p - vec2(0.0, eps), activeSeed, dummy);
+    vec3 N = normalize(vec3(-fx / (2.0 * eps), -fy / (2.0 * eps), 1.25));
 
-    gl_FragColor = vec4(vec3(clamp(lum, 0.0, 1.0)), 1.0);
+    // Dynamic virtual studio key light responding to cursor
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    vec3 L1 = normalize(vec3(0.55 + uMouse.x * 0.45, 0.65 + uMouse.y * 0.45, 0.9));
+    vec3 L2 = normalize(vec3(-0.7, -0.4, 0.6));
+
+    vec3 H1 = normalize(L1 + V);
+    vec3 H2 = normalize(L2 + V);
+
+    float diff = max(dot(N, L1), 0.0);
+    float spec1 = pow(max(dot(N, H1), 0.0), 46.0);
+    float spec2 = pow(max(dot(N, H2), 0.0), 28.0);
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+
+    // Deep velvety obsidian valleys -> brushed titanium slopes -> liquid chrome ridges
+    float baseTone = mix(0.015, 0.16, smoothstep(0.18, 0.85, f));
+    float silkSheen = diff * 0.14 + length(rMain) * 0.04;
+    float chrome = spec1 * 0.72 + spec2 * 0.22 + fresnel * 0.34;
+
+    // Razor-thin fwidth anti-aliased architectural contour hairlines on crests
+    float contourPhase = f * 14.0;
+    float contourDist = abs(fract(contourPhase) - 0.5) / max(fwidth(contourPhase), 1e-4);
+    float contourLine = 1.0 - smoothstep(0.0, 1.35, contourDist);
+    float crestMask = smoothstep(0.36, 0.78, f);
+    float hairlines = contourLine * crestMask * 0.42;
+
+    float lum = baseTone + silkSheen + chrome + hairlines;
+
+    // Soft vignette keeping left/center hero text region dark and effortlessly legible
+    float heroScrim = smoothstep(0.05, 0.88, length((vUv - vec2(0.38, 0.52)) * vec2(1.1, 1.35)));
+    float edgeVignette = smoothstep(1.15, 0.22, length((vUv - 0.5) * 1.85));
+    lum *= mix(0.52, 1.0, heroScrim);
+    lum *= edgeVignette;
+
+    // Subtle monochrome dithering film grain to eliminate 8-bit banding
+    float grain = (hash21(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.016;
+    lum = clamp(lum + grain, 0.0, 1.0);
+
+    gl_FragColor = vec4(vec3(lum), 1.0);
   }
 `;
 
@@ -156,7 +168,7 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
   useEffect(() => {
     if (mutateTrigger !== triggerRef.current) {
       triggerRef.current = mutateTrigger;
-      pulseFnRef.current?.((Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 1.4);
+      pulseFnRef.current?.((Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2);
     }
   }, [mutateTrigger]);
 
@@ -168,11 +180,7 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
     const height = container.clientHeight || window.innerHeight;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
-
-    const camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 100);
-    camera.position.set(0, -2.2, 8.2);
-    camera.lookAt(0, 0, 0);
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -182,59 +190,34 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
-    // Layer 1: Chaotic Topological Mesh Field
-    const planeGeo = new THREE.PlaneGeometry(18, 18, 150, 150);
+    const initialSeed = Math.random() * 100.0;
     const uniforms = {
       uTime: { value: 0 },
-      uSeed: { value: Math.random() * 100.0 },
+      uResolution: { value: new THREE.Vector2(width, height) },
       uMouse: { value: new THREE.Vector2(0, 0) },
-      uMouseVelocity: { value: 0 },
+      uMouseVel: { value: 0 },
+      uSeedA: { value: initialSeed },
+      uSeedB: { value: initialSeed },
+      uSeedMix: { value: 1.0 },
       uPulseTime: { value: -10.0 },
       uPulseOrigin: { value: new THREE.Vector2(0, 0) },
     };
 
-    const planeMat = new THREE.ShaderMaterial({
+    const quadGeo = new THREE.PlaneGeometry(2, 2);
+    const quadMat = new THREE.ShaderMaterial({
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
       uniforms,
-      wireframe: true,
-    });
-
-    const mesh = new THREE.Mesh(planeGeo, planeMat);
-    mesh.rotation.x = -0.35;
-    scene.add(mesh);
-
-    // Layer 2: Reactive Monochrome Particle Swarm (~4,000 particles)
-    const particleCount = 4000;
-    const positions = new Float32Array(particleCount * 3);
-    const basePositions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      const i3 = i * 3;
-      const x = (Math.random() - 0.5) * 20;
-      const y = (Math.random() - 0.5) * 16;
-      const z = (Math.random() - 0.5) * 6 + 0.5;
-      positions[i3] = x;
-      positions[i3 + 1] = y;
-      positions[i3 + 2] = z;
-      basePositions[i3] = x;
-      basePositions[i3 + 1] = y;
-      basePositions[i3 + 2] = z;
-    }
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const particleMat = new THREE.PointsMaterial({
-      color: 0xe5e5e5,
-      size: 0.032,
-      transparent: true,
-      opacity: 0.65,
       depthWrite: false,
+      depthTest: false,
     });
-    const particles = new THREE.Points(particleGeo, particleMat);
-    scene.add(particles);
+    const quad = new THREE.Mesh(quadGeo, quadMat);
+    scene.add(quad);
 
     const targetMouse = new THREE.Vector2(0, 0);
     const prevMouse = new THREE.Vector2(0, 0);
     let velocity = 0;
+    let seedBlending = false;
 
     const onPointerMove = (e: PointerEvent) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -245,15 +228,23 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
     const triggerPulse = (nx: number, ny: number) => {
       uniforms.uPulseTime.value = uniforms.uTime.value;
       uniforms.uPulseOrigin.value.set(nx, ny);
+      // Cross-fade current seed into new chaotic seed
+      const currentEffective =
+        uniforms.uSeedA.value +
+        (uniforms.uSeedB.value - uniforms.uSeedA.value) * uniforms.uSeedMix.value;
+      uniforms.uSeedA.value = currentEffective;
       const nextSeed = Math.random() * 100.0;
-      uniforms.uSeed.value = nextSeed;
-      const hex = "0x" + Math.floor(nextSeed * 65535).toString(16).toUpperCase().padStart(6, "0");
+      uniforms.uSeedB.value = nextSeed;
+      uniforms.uSeedMix.value = 0.0;
+      seedBlending = true;
+
+      const hex =
+        "0x" + Math.floor(nextSeed * 65535).toString(16).toUpperCase().padStart(6, "0");
       onCanvasPulse(hex, { x: Number(nx.toFixed(2)), y: Number(ny.toFixed(2)) });
     };
     pulseFnRef.current = triggerPulse;
 
     const onClick = (e: MouseEvent) => {
-      // Ignore clicks on buttons/links
       const target = e.target as HTMLElement | null;
       if (target && target.closest("button, a, input")) return;
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -264,8 +255,7 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
     const onResize = () => {
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      uniforms.uResolution.value.set(w, h);
       renderer.setSize(w, h);
     };
 
@@ -278,55 +268,21 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      uniforms.uTime.value = t;
+      const dt = Math.min(clock.getDelta(), 0.05);
+      uniforms.uTime.value += dt;
 
-      // Damped mouse + velocity
       prevMouse.copy(uniforms.uMouse.value);
-      uniforms.uMouse.value.lerp(targetMouse, 0.08);
-      const distMoved = uniforms.uMouse.value.distanceTo(prevMouse);
-      velocity = velocity * 0.9 + Math.min(distMoved * 18.0, 2.0) * 0.1;
-      uniforms.uMouseVelocity.value = velocity;
+      uniforms.uMouse.value.lerp(targetMouse, 0.075);
+      const moved = uniforms.uMouse.value.distanceTo(prevMouse);
+      velocity = velocity * 0.9 + Math.min(moved * 22.0, 2.0) * 0.1;
+      uniforms.uMouseVel.value = velocity;
 
-      // Subtle camera parallax
-      camera.position.x += (uniforms.uMouse.value.x * 0.55 - camera.position.x) * 0.04;
-      camera.position.y += (-2.2 + uniforms.uMouse.value.y * 0.4 - camera.position.y) * 0.04;
-      camera.lookAt(0, 0, 0);
-
-      // Curl-inspired particle drift
-      const posAttr = particleGeo.getAttribute("position") as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      const mx = uniforms.uMouse.value.x * 8.0;
-      const my = uniforms.uMouse.value.y * 6.0;
-
-      for (let i = 0; i < particleCount; i++) {
-        const i3 = i * 3;
-        const bx = basePositions[i3];
-        const by = basePositions[i3 + 1];
-        const bz = basePositions[i3 + 2];
-
-        const dx = Math.sin(t * 0.35 + by * 0.45) * 0.35;
-        const dy = Math.cos(t * 0.28 * 1.618 + bx * 0.4) * 0.35;
-        const dz = Math.sin(t * 0.42 + (bx + by) * 0.3) * 0.28;
-
-        let px = bx + dx;
-        let py = by + dy;
-        const pz = bz + dz;
-
-        const mdx = px - mx;
-        const mdy = py - my;
-        const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
-        if (mDist < 3.2 && mDist > 0.001) {
-          const pull = (1.0 - mDist / 3.2) * (0.45 + velocity * 0.4);
-          px -= (mdx / mDist) * pull;
-          py -= (mdy / mDist) * pull;
+      if (seedBlending) {
+        uniforms.uSeedMix.value = Math.min(uniforms.uSeedMix.value + dt * 0.85, 1.0);
+        if (uniforms.uSeedMix.value >= 1.0) {
+          seedBlending = false;
         }
-
-        arr[i3] = px;
-        arr[i3 + 1] = py;
-        arr[i3 + 2] = pz;
       }
-      posAttr.needsUpdate = true;
 
       renderer.render(scene, camera);
     };
@@ -338,10 +294,8 @@ export const MonochromeFieldCanvas: React.FC<MonochromeFieldCanvasProps> = ({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("click", onClick);
       window.removeEventListener("resize", onResize);
-      planeGeo.dispose();
-      planeMat.dispose();
-      particleGeo.dispose();
-      particleMat.dispose();
+      quadGeo.dispose();
+      quadMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

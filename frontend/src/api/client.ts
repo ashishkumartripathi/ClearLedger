@@ -18,22 +18,31 @@ import type {
   TrendsResponse,
 } from "../types";
 
-const BASE = "/api/v1";
+const API_BASE = "/api/v1";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
+  const url = `${API_BASE}${path}`;
+  const res = await fetch(url, {
     headers: init?.body instanceof FormData ? undefined : { "Content-Type": "application/json" },
     ...init,
   });
+  const contentType = res.headers.get("content-type") ?? "";
   if (!res.ok) {
-    let msg = `Request failed (${res.status})`;
-    try {
-      const err = await res.json();
-      if (err?.detail) msg = typeof err.detail === "string" ? err.detail : JSON.stringify(err.detail);
-    } catch {
-      // ignore parse error
+    let msg = `Request failed (${res.status}) for ${url}`;
+    if (contentType.includes("application/json")) {
+      try {
+        const err = await res.json();
+        if (err?.detail) msg = typeof err.detail === "string" ? err.detail : JSON.stringify(err.detail);
+      } catch {
+        // ignore parse error
+      }
     }
     throw new Error(msg);
+  }
+  if (!contentType.includes("application/json")) {
+    throw new Error(
+      `Expected JSON from ${url} (HTTP ${res.status}), but received '${contentType || "unknown"}'.`
+    );
   }
   return res.json() as Promise<T>;
 }
@@ -192,7 +201,7 @@ export const api = {
     }),
 
   exportUrl: (month: string, fmt: "xlsx" | "csv" | "pdf") =>
-    `${BASE}/reports/export?month=${encodeURIComponent(month)}&fmt=${fmt}`,
+    `${API_BASE}/reports/export?month=${encodeURIComponent(month)}&fmt=${fmt}`,
 };
 
 export function formatMoney(amount: number, currency = "INR"): string {

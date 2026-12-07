@@ -522,3 +522,35 @@ def test_csv_preview_override_rule_reapply_recurring_and_ml_status(client: TestC
     alerts = client.get("/api/v1/alerts").json()
     assert len(alerts) >= 1
     assert all("₹" in a["message"] for a in alerts)
+
+
+def test_api_404_not_spa_html_and_all_dashboard_endpoints(client: TestClient):
+    # Unknown API route must return JSON 404, never SPA index.html
+    missing = client.get("/api/v1/nonexistent")
+    assert missing.status_code == 404
+    assert "application/json" in missing.headers.get("content-type", "")
+    assert missing.json()["detail"] in {"Not Found", "API route not found"}
+
+    # Seed demo and verify every Dashboard mount endpoint returns 200 JSON
+    seed = client.post("/api/v1/demo/seed")
+    assert seed.status_code == 200
+    active_month = seed.json()["active_month"]
+
+    endpoints = [
+        "/api/v1/categories",
+        "/api/v1/budgets",
+        f"/api/v1/analytics/summary?month={active_month}",
+        "/api/v1/analytics/trends?months=6",
+        f"/api/v1/analytics/heatmap?month={active_month}",
+        "/api/v1/analytics/recurring",
+        f"/api/v1/transactions?month={active_month}",
+        "/api/v1/ingest/batches",
+        "/api/v1/rules",
+        "/api/v1/alerts",
+        "/api/v1/ml/status",
+    ]
+    for ep in endpoints:
+        r = client.get(ep)
+        assert r.status_code == 200, f"{ep} returned {r.status_code}: {r.text}"
+        assert "application/json" in r.headers.get("content-type", ""), f"{ep} returned non-JSON"
+        _ = r.json()
