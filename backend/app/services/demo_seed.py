@@ -96,8 +96,8 @@ def seed_demo_data(db: Session, user_id: int) -> dict:
 
     raw_entries: list[tuple[date, Decimal, str, str]] = []
 
-    # 3 months of salary, rent, utilities, subscriptions (recurring monthly bills)
-    for m_offset in (2, 1, 0):
+    # 6 full months of salary, rent, utilities, subscriptions + varied monthly discretionary spend
+    for m_offset in (5, 4, 3, 2, 1, 0):
         base = today.replace(day=1) - timedelta(days=30 * m_offset)
         sal_dt = min(base.replace(day=1), today)
         rent_dt = min(base.replace(day=3), today)
@@ -108,6 +108,17 @@ def seed_demo_data(db: Session, user_id: int) -> dict:
         raw_entries.append((rent_dt, Decimal("22000.00"), "debit", "IMPS/392811/RENT TRANSFER LANDLORD/BLR"))
         raw_entries.append((net_dt, Decimal("649.00"), "debit", "POS 4111XXXX9921 NETFLIX.COM MUM"))
         raw_entries.append((airtel_dt, Decimal("799.00"), "debit", "UPI/P2M/771920/AIRTEL POSTPAID/pay"))
+
+        # Add baseline monthly groceries, dining, transport, and shopping for months 3..5 so 6-month trend is full
+        if m_offset >= 3:
+            groc_dt = min(base.replace(day=10), today)
+            food_dt = min(base.replace(day=14), today)
+            cab_dt = min(base.replace(day=18), today)
+            shop_dt = min(base.replace(day=22), today)
+            raw_entries.append((groc_dt, Decimal(str(1400 + m_offset * 120)), "debit", "UPI/P2M/442180/BIGBASKET/pay"))
+            raw_entries.append((food_dt, Decimal(str(450 + m_offset * 40)), "debit", "UPI/P2M/394801/SWIGGY*BLR/pay"))
+            raw_entries.append((cab_dt, Decimal(str(310 + m_offset * 25)), "debit", "UPI/P2M/991011/UBER INDIA/pay"))
+            raw_entries.append((shop_dt, Decimal(str(1250 + m_offset * 150)), "debit", "POS 4111XXXX1234 AMZN MKTP IN"))
 
     # Regular 90-day daily/weekly expenses
     daily_templates = [

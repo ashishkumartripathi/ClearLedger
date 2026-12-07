@@ -71,7 +71,7 @@ def evaluate_transaction_anomalies(db: Session, tx: Transaction) -> list[Anomaly
     ]
     if dup_matches:
         reasons = [
-            f"Same merchant '{tx.clean_merchant}' and exact amount {tx_amt:,.2f} appeared within 24 hours."
+            f"Same merchant '{tx.clean_merchant}' and exact amount ₹{tx_amt:,.2f} appeared within 24 hours."
         ]
         alert = AnomalyAlert(
             user_id=tx.user_id,
@@ -81,7 +81,7 @@ def evaluate_transaction_anomalies(db: Session, tx: Transaction) -> list[Anomaly
             baseline_metric=tx_amt,
             reasons_json=json.dumps(reasons),
             message=(
-                f"Possible duplicate charge: '{tx.clean_merchant}' for {tx_amt:,.2f} "
+                f"Possible duplicate charge: '{tx.clean_merchant}' for ₹{tx_amt:,.2f} "
                 f"matches an identical transaction on {dup_matches[0].tx_date.isoformat()}. "
                 f"{DISCLAIMER_TEXT}"
             ),
@@ -109,7 +109,7 @@ def evaluate_transaction_anomalies(db: Session, tx: Transaction) -> list[Anomaly
             if cat_median > 0 and ratio >= 2.5:
                 mad_flagged = True
                 reasons = [
-                    f"Amount is {ratio:.1f}x your historical {cat_name} median ({cat_median:,.2f}).",
+                    f"Amount is {ratio:.1f}x your historical {cat_name} median (₹{cat_median:,.2f}).",
                     "Prior transactions in this category had identical amounts (zero MAD).",
                 ]
         else:
@@ -117,7 +117,7 @@ def evaluate_transaction_anomalies(db: Session, tx: Transaction) -> list[Anomaly
             if mod_z >= 3.5 and ratio >= 2.0:
                 mad_flagged = True
                 reasons = [
-                    f"Amount is {ratio:.1f}x your historical {cat_name} median ({cat_median:,.2f}).",
+                    f"Amount is {ratio:.1f}x your historical {cat_name} median (₹{cat_median:,.2f}).",
                     f"Modified Z-score is {mod_z:.2f} (threshold >= 3.5).",
                 ]
 
@@ -130,8 +130,8 @@ def evaluate_transaction_anomalies(db: Session, tx: Transaction) -> list[Anomaly
                 baseline_metric=round(cat_median, 2),
                 reasons_json=json.dumps(reasons),
                 message=(
-                    f"Notable amount in {cat_name}: {tx_amt:,.2f} at '{tx.clean_merchant}' "
-                    f"compared to your historical median of {cat_median:,.2f}. "
+                    f"Notable amount in {cat_name}: ₹{tx_amt:,.2f} at '{tx.clean_merchant}' "
+                    f"compared to your historical median of ₹{cat_median:,.2f}. "
                     f"{DISCLAIMER_TEXT}"
                 ),
                 status="unread",
@@ -181,7 +181,7 @@ def evaluate_transaction_anomalies(db: Session, tx: Transaction) -> list[Anomaly
         if cur_is_new == 1.0:
             reasons.append(f"First-time merchant '{tx.clean_merchant}' in your transaction history.")
         if cur_ratio >= 1.8 and cur_med > 0:
-            reasons.append(f"Amount is {cur_ratio:.1f}x your {cat_name} median ({cur_med:,.2f}).")
+            reasons.append(f"Amount is {cur_ratio:.1f}x your {cat_name} median (₹{cur_med:,.2f}).")
 
         if reasons:
             iso = IsolationForest(contamination=0.05, random_state=42)
@@ -200,7 +200,7 @@ def evaluate_transaction_anomalies(db: Session, tx: Transaction) -> list[Anomaly
                     baseline_metric=round(cur_med, 2),
                     reasons_json=json.dumps(reasons),
                     message=(
-                        f"Unusual pattern in {cat_name} at '{tx.clean_merchant}' ({tx_amt:,.2f}): "
+                        f"Unusual pattern in {cat_name} at '{tx.clean_merchant}' (₹{tx_amt:,.2f}): "
                         f"{' '.join(reasons)} {DISCLAIMER_TEXT}"
                     ),
                     status="unread",

@@ -114,7 +114,16 @@ class CsvIngestResponse(BaseModel):
     alerts_created: int
     batch: Optional[ImportBatchOut] = None
     detected_columns: dict[str, Optional[str]] = Field(default_factory=dict)
+    headers: list[str] = Field(default_factory=list)
     preview_rows: list[CsvPreviewRow] = Field(default_factory=list)
+
+
+class CsvPreviewOut(BaseModel):
+    filename: str
+    rows_total: int
+    headers: list[str]
+    detected_columns: dict[str, Optional[str]]
+    preview_rows: list[CsvPreviewRow]
 
 
 class RuleCreate(BaseModel):
@@ -208,6 +217,8 @@ class AnalyticsSummaryOut(BaseModel):
     days_in_month: int
     days_remaining: int
     needs_review_count: int
+    needs_review_month_count: int
+    needs_review_total_count: int
     unread_alerts_count: int
     categories: list[CategoryBudgetStatus]
 
@@ -267,6 +278,35 @@ class RetrainOut(BaseModel):
     classes_count: int
     model_type: str
     artifact_path: Optional[str] = None
+
+
+class MlStatusOut(BaseModel):
+    trained: bool
+    samples: int
+    classes: int
+    last_trained_at: Optional[str] = None
+
+
+class ReapplyRulesRequest(BaseModel):
+    scope: Literal["uncategorized", "all_non_manual"] = "uncategorized"
+
+
+class ReapplyRulesOut(BaseModel):
+    updated_count: int
+
+
+class RecurringItemOut(BaseModel):
+    merchant: str
+    category_name: str
+    avg_amount: Money
+    cadence_days: int
+    next_expected_date: date
+    occurrences: int
+
+
+class RecurringBillsOut(BaseModel):
+    items: list[RecurringItemOut]
+    monthly_commitment_total: Money
 
 
 class DemoSeedOut(BaseModel):

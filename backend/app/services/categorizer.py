@@ -47,7 +47,7 @@ HEURISTIC_RULES: list[tuple[str, str, tuple[str, ...], tuple[str, ...]]] = [
     ("H-HLTH-01", "health", ("apollo", "pharmeasy", "1mg", "tata 1mg", "medplus", "netmeds", "pharmacy", "hospital", "clinic", "diagnostic", "lab", "doctor", "dental", "medical"), ("debit",)),
     ("H-HOUS-01", "housing", ("rent", "nobroker", "mygate", "maintenance", "society", "landlord", "deposit", "lease", "mortgage"), ("debit",)),
     ("H-EDUC-01", "education", ("udemy", "coursera", "edx", "tuition", "school", "college", "university", "books", "kindle", "oreilly", "exam fee"), ("debit",)),
-    ("H-SHOP-01", "shopping", ("amazon", "flipkart", "myntra", "ajio", "nykaa", "zara", "h&m", "uniqlo", "ikea", "decathlon", "croma", "apple store"), ("debit",)),
+    ("H-SHOP-01", "shopping", ("amazon", "amzn", "amzn mktp", "flipkart", "myntra", "ajio", "nykaa", "zara", "h&m", "uniqlo", "ikea", "decathlon", "croma", "apple store"), ("debit",)),
 ]
 
 
@@ -332,3 +332,84 @@ def categorize_transaction(
         explanation="No matching user rule, heuristic, or trained ML model; marked for review",
         needs_review=True,
     )
+
+
+def get_ml_status(db: Session, user_id: int) -> dict:
+    """Return current ML model training status and confirmed sample/class counts."""
+    from datetime import datetime, timezone
+
+    _, by_slug = _get_category_maps(db, user_id)
+    uncat = by_slug.get("uncategorized")
+    uncat_id = uncat.id if uncat else -1
+
+    txs = (
+        db.query(Transaction.category_id)
+        .filter(
+            Transaction.user_id == user_id,
+            Transaction.needs_review.is_(False),
+            Transaction.category_id != uncat_id,
+        )
+        .all()
+    )
+    classes = {row[0] for row in txs}
+    path = _artifact_path(user_id)
+    trained = path.exists()
+    last_trained_at = None
+    if trained:
+        mtime = path.stat().st_mtime
+        last_trained_at = datetime.fromtimestamp(mtime, tz=timezone.utc).isoformat()
+
+    return {
+        "trained": trained,
+        "samples": len(txs),
+        "classes": len(classes),
+        "last_trained_at": last_trained_at,
+    }
+
+
+def reapply_user_rules(db: Session, user_id: int, scope: str = "uncategorized") -> int:
+    """Re-evaluate active Tier-1 user rules against existing transactions."""
+    by_id, by_slug = _get_category_maps(db, user_id)
+    uncat = by_slug.get("uncategorized")
+    uncat_id = uncat.id if uncat else -1
+
+    rules = (
+        db.query(CategorizationRule)
+        .filter(CategorizationRule.user_id == user_id, CategorizationRule.is_active.is_(True))
+        .order_by(CategorizationRule.priority.asc(), CategorizationRule.id.asc())
+        .all()
+    )
+    if not rules:
+        return 0
+
+    query = db.query(Transaction).filter(Transaction.user_id == user_id)
+    if scope == "uncategorized":
+        query = query.filter(
+            (Transaction.category_id == uncat_id) | (Transaction.needs_review.is_(True))
+        )
+    else:
+        query = query.filter(Transaction.category_source != "user_manual")
+
+    txs = query.all()
+    updated_count = 0
+
+    for tx in txs:
+        for rule in rules:
+            if _match_user_rule(rule, tx.clean_merchant, tx.raw_description, tx.amount):
+                cat = by_id.get(rule.target_category_id, uncat)
+                if cat is None:
+                    continue
+                tx.category_id = cat.id
+                tx.category_source = "user_rule"
+                tx.confidence = 1.0
+                tx.applied_rule_id = rule.id
+                tx.needs_review = False
+                tx.explanation = (
+                    f"Matched user rule #{rule.id} ({rule.match_type} '{rule.pattern}' on {rule.match_field})"
+                )
+                rule.hit_count += 1
+                updated_count += 1
+                break
+
+    db.commit()
+    return updated_count

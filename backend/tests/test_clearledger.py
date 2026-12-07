@@ -431,3 +431,94 @@ def test_analytics_budgets_and_exports(client: TestClient):
     rst = client.delete("/api/v1/demo/reset")
     assert rst.status_code == 200
     assert client.get("/api/v1/transactions").json() == []
+
+
+def test_csv_preview_override_rule_reapply_recurring_and_ml_status(client: TestClient):
+    cats = _get_cat_map(client)
+
+    # 1. Merchant normalizer: IFSC & trailing punctuation + amzn heuristic
+    r_amzn = client.post("/api/v1/transactions/quick", json={"text": "1200 amzn mktp electronics."})
+    assert r_amzn.status_code == 200
+    assert r_amzn.json()["category_slug"] == "shopping"
+
+    # 2. CSV Preview with custom column headers + override
+    custom_csv = (
+        "Posted On,Memo,Paid Out\n"
+        "2026-12-01,NETFLIX.COM.,649.00\n"
+        "2026-12-02,NEFT HDFC0001234 MYSTERY VENDOR,850.00\n"
+    ).encode("utf-8")
+
+    prev = client.post(
+        "/api/v1/ingest/csv/preview",
+        files={"file": ("custom.csv", custom_csv, "text/csv")},
+        data={
+            "date_col": "Posted On",
+            "description_col": "Memo",
+            "debit_col": "Paid Out",
+        },
+    )
+    assert prev.status_code == 200
+    pd_data = prev.json()
+    assert pd_data["rows_total"] == 2
+    assert set(pd_data["headers"]) == {"Posted On", "Memo", "Paid Out"}
+    assert len(pd_data["preview_rows"]) == 2
+    assert pd_data["preview_rows"][0]["clean_merchant"] == "netflix"
+    assert "hdfc0001234" not in pd_data["preview_rows"][1]["clean_merchant"]
+    # Preview must NOT commit to DB
+    assert len(client.get("/api/v1/transactions").json()) == 1
+
+    # Commit the custom CSV
+    comm = client.post(
+        "/api/v1/ingest/csv",
+        files={"file": ("custom.csv", custom_csv, "text/csv")},
+        data={
+            "mode": "commit",
+            "date_col": "Posted On",
+            "description_col": "Memo",
+            "debit_col": "Paid Out",
+        },
+    )
+    assert comm.status_code == 200
+    assert comm.json()["rows_inserted"] == 2
+
+    # 3. Rule Re-apply against uncategorized 'mystery vendor'
+    client.post(
+        "/api/v1/rules",
+        json={
+            "priority": 10,
+            "match_field": "clean_merchant",
+            "match_type": "contains",
+            "pattern": "mystery vendor",
+            "target_category_id": cats["utilities"],
+        },
+    )
+    reapply = client.post("/api/v1/rules/reapply", json={"scope": "uncategorized"})
+    assert reapply.status_code == 200
+    assert reapply.json()["updated_count"] == 1
+
+    # 4. 6-month Demo Seed + ML Status + Recurring Bills + Summary counts + ₹ in alerts
+    seed = client.post("/api/v1/demo/seed")
+    assert seed.status_code == 200
+    active_month = seed.json()["active_month"]
+
+    ml_stat = client.get("/api/v1/ml/status")
+    assert ml_stat.status_code == 200
+    assert ml_stat.json()["trained"] is True
+    assert ml_stat.json()["samples"] >= 30
+
+    trends = client.get("/api/v1/analytics/trends?months=6").json()
+    assert all(m["total_spent"] > 0 for m in trends["months"])
+
+    rec = client.get("/api/v1/analytics/recurring")
+    assert rec.status_code == 200
+    rec_data = rec.json()
+    assert rec_data["monthly_commitment_total"] > 0
+    assert len(rec_data["items"]) >= 3
+
+    summary = client.get(f"/api/v1/analytics/summary?month={active_month}").json()
+    assert "needs_review_month_count" in summary
+    assert "needs_review_total_count" in summary
+
+    alerts = client.get("/api/v1/alerts").json()
+    assert len(alerts) >= 1
+    assert all("₹" in a["message"] for a in alerts)

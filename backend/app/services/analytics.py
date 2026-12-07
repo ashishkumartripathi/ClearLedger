@@ -1,9 +1,10 @@
 import calendar
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Optional
 
+import numpy as np
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -132,7 +133,8 @@ def get_analytics_summary(db: Session, user_id: int, month_str: Optional[str] = 
 
     cat_statuses.sort(key=lambda c: c["spent"], reverse=True)
 
-    needs_review_count = (
+    needs_review_month_count = sum(1 for tx in txs if tx.needs_review)
+    needs_review_total_count = (
         db.query(func.count(Transaction.id))
         .filter(Transaction.user_id == user_id, Transaction.needs_review.is_(True))
         .scalar()
@@ -156,7 +158,9 @@ def get_analytics_summary(db: Session, user_id: int, month_str: Optional[str] = 
         "month_elapsed_pct": elapsed_pct,
         "days_in_month": days_in_month,
         "days_remaining": days_remaining,
-        "needs_review_count": int(needs_review_count),
+        "needs_review_count": int(needs_review_total_count),
+        "needs_review_month_count": int(needs_review_month_count),
+        "needs_review_total_count": int(needs_review_total_count),
         "unread_alerts_count": int(unread_alerts_count),
         "categories": cat_statuses,
     }
@@ -285,4 +289,71 @@ def get_analytics_heatmap(db: Session, user_id: int, month_str: Optional[str] = 
         "month": norm_month,
         "max_daily_spend": max_spend,
         "days": days,
+    }
+
+
+def get_recurring_bills(db: Session, user_id: int) -> dict:
+    """Detect recurring monthly bills/subscriptions (~25-35 day cadence, <= 5% variance)."""
+    txs = (
+        db.query(Transaction)
+        .filter(Transaction.user_id == user_id, Transaction.direction == "debit")
+        .order_by(Transaction.tx_date.asc())
+        .all()
+    )
+    cats = {
+        c.id: c
+        for c in db.query(Category)
+        .filter((Category.user_id.is_(None)) | (Category.user_id == user_id))
+        .all()
+    }
+
+    by_merchant: dict[str, list[Transaction]] = defaultdict(list)
+    for tx in txs:
+        by_merchant[tx.clean_merchant].append(tx)
+
+    items = []
+    total_commitment = Decimal("0.00")
+
+    for merchant, group in by_merchant.items():
+        if len(group) < 2:
+            continue
+        # Deduplicate same-day identical charges before cadence check
+        unique_dates = sorted({t.tx_date for t in group})
+        if len(unique_dates) < 2:
+            continue
+
+        intervals = [(unique_dates[i] - unique_dates[i - 1]).days for i in range(1, len(unique_dates))]
+        monthly_intervals = [d for d in intervals if 25 <= d <= 35]
+        if not monthly_intervals:
+            continue
+
+        cadence_days = int(round(float(np.median(monthly_intervals))))
+        amounts = [float(t.amount) for t in group]
+        avg_amt = float(np.mean(amounts))
+        if avg_amt <= 0:
+            continue
+
+        max_var = max(abs(a - avg_amt) / avg_amt for a in amounts)
+        if max_var > 0.05:
+            continue
+
+        latest_tx = group[-1]
+        cat = cats.get(latest_tx.category_id)
+        avg_dec = Decimal(str(round(avg_amt, 2))).quantize(Decimal("0.01"))
+        total_commitment += avg_dec
+        items.append(
+            {
+                "merchant": merchant,
+                "category_name": cat.name if cat else "Uncategorized",
+                "avg_amount": avg_dec,
+                "cadence_days": cadence_days,
+                "next_expected_date": unique_dates[-1] + timedelta(days=cadence_days),
+                "occurrences": len(unique_dates),
+            }
+        )
+
+    items.sort(key=lambda x: x["avg_amount"], reverse=True)
+    return {
+        "items": items,
+        "monthly_commitment_total": total_commitment.quantize(Decimal("0.01")),
     }

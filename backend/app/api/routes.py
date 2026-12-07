@@ -25,12 +25,17 @@ from app.schemas import (
     BudgetsPutRequest,
     CategoryOut,
     CsvIngestResponse,
+    CsvPreviewOut,
     CsvPreviewRow,
     DemoSeedOut,
     HeatmapOut,
     ImportBatchOut,
+    MlStatusOut,
     QuickEntryParsed,
     QuickEntryRequest,
+    ReapplyRulesOut,
+    ReapplyRulesRequest,
+    RecurringBillsOut,
     RetrainOut,
     RuleCreate,
     RuleOut,
@@ -44,11 +49,18 @@ from app.services.analytics import (
     get_analytics_heatmap,
     get_analytics_summary,
     get_analytics_trends,
+    get_recurring_bills,
     month_bounds,
     parse_month_str,
 )
 from app.services.anomaly import evaluate_transaction_anomalies
-from app.services.categorizer import categorize_transaction, load_user_model, retrain_user_model
+from app.services.categorizer import (
+    categorize_transaction,
+    get_ml_status,
+    load_user_model,
+    reapply_user_rules,
+    retrain_user_model,
+)
 from app.services.demo_seed import reset_user_data, seed_demo_data
 from app.services.ingestion import (
     assign_batch_dedup_hashes,
@@ -255,6 +267,7 @@ async def ingest_csv(
         db.commit()
         db.refresh(batch)
 
+    headers = detected_cols.pop("headers", [])
     return CsvIngestResponse(
         mode=mode,
         filename=file.filename or "upload.csv",
@@ -264,6 +277,83 @@ async def ingest_csv(
         needs_review_count=needs_review_count,
         alerts_created=alerts_created,
         batch=ImportBatchOut.model_validate(batch) if batch else None,
+        detected_columns=detected_cols,
+        headers=headers,
+        preview_rows=preview_rows,
+    )
+
+
+@router.post("/ingest/csv/preview", response_model=CsvPreviewOut)
+async def preview_csv(
+    file: UploadFile = File(...),
+    date_col: Optional[str] = Form(None),
+    description_col: Optional[str] = Form(None),
+    amount_col: Optional[str] = Form(None),
+    debit_col: Optional[str] = Form(None),
+    credit_col: Optional[str] = Form(None),
+    db: Session = Depends(get_db),
+):
+    user_id = settings.default_user_id
+    content = await file.read()
+    try:
+        parsed_rows, detected_cols = parse_csv_bytes(
+            content,
+            date_col=date_col or None,
+            description_col=description_col or None,
+            amount_col=amount_col or None,
+            debit_col=debit_col or None,
+            credit_col=credit_col or None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    headers = detected_cols.pop("headers", [])
+    hashes = assign_batch_dedup_hashes(user_id, parsed_rows[:5])
+    existing_hashes = set()
+    if hashes:
+        existing_hashes = {
+            r[0]
+            for r in db.query(Transaction.dedup_hash)
+            .filter(Transaction.user_id == user_id, Transaction.dedup_hash.in_(hashes))
+            .all()
+        }
+
+    ml_model = load_user_model(user_id)
+    preview_rows: list[CsvPreviewRow] = []
+    for row, d_hash in zip(parsed_rows[:5], hashes):
+        cat_res = categorize_transaction(
+            db=db,
+            user_id=user_id,
+            tx_date=row.tx_date,
+            amount=row.amount,
+            direction=row.direction,
+            clean_merchant=row.clean_merchant,
+            raw_description=row.raw_description,
+            increment_rule_hit=False,
+            ml_model=ml_model,
+        )
+        preview_rows.append(
+            CsvPreviewRow(
+                tx_date=row.tx_date,
+                amount=row.amount,
+                direction=row.direction,
+                raw_description=row.raw_description,
+                clean_merchant=row.clean_merchant,
+                payment_rail=row.payment_rail,
+                category_id=cat_res.category_id,
+                category_name=cat_res.category_name,
+                category_source=cat_res.category_source,
+                confidence=cat_res.confidence,
+                explanation=cat_res.explanation,
+                needs_review=cat_res.needs_review,
+                is_duplicate=d_hash in existing_hashes,
+            )
+        )
+
+    return CsvPreviewOut(
+        filename=file.filename or "upload.csv",
+        rows_total=len(parsed_rows),
+        headers=headers,
         detected_columns=detected_cols,
         preview_rows=preview_rows,
     )
@@ -667,11 +757,25 @@ def delete_rule(rule_id: int, db: Session = Depends(get_db)):
     return {"status": "deleted", "id": rule_id}
 
 
-# --- ML Retrain ---
+@router.post("/rules/reapply", response_model=ReapplyRulesOut)
+def reapply_rules(
+    payload: ReapplyRulesRequest = ReapplyRulesRequest(),
+    db: Session = Depends(get_db),
+):
+    updated = reapply_user_rules(db, settings.default_user_id, scope=payload.scope)
+    return ReapplyRulesOut(updated_count=updated)
+
+
+# --- ML Retrain & Status ---
 
 @router.post("/ml/retrain", response_model=RetrainOut)
 def retrain_ml(db: Session = Depends(get_db)):
     return retrain_user_model(db, settings.default_user_id)
+
+
+@router.get("/ml/status", response_model=MlStatusOut)
+def ml_status(db: Session = Depends(get_db)):
+    return get_ml_status(db, settings.default_user_id)
 
 
 # --- Categories & Budgets ---
@@ -763,6 +867,11 @@ def analytics_heatmap(month: Optional[str] = Query(None), db: Session = Depends(
         return get_analytics_heatmap(db, settings.default_user_id, month)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/analytics/recurring", response_model=RecurringBillsOut)
+def analytics_recurring(db: Session = Depends(get_db)):
+    return get_recurring_bills(db, settings.default_user_id)
 
 
 # --- Alerts ---

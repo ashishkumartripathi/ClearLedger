@@ -53,6 +53,7 @@ NOISE_TOKENS_RE = re.compile(
 UPI_HANDLE_RE = re.compile(r"@[a-z0-9._-]+", re.IGNORECASE)
 CARD_MASK_RE = re.compile(r"\b\d{4}[xX*]{2,}\d{2,4}\b")
 LONG_NUM_RE = re.compile(r"\b\d{4,}\b")
+IFSC_RE = re.compile(r"\b[a-z]{4}0[a-z0-9]{6}\b", re.IGNORECASE)
 
 
 @dataclass
@@ -80,6 +81,7 @@ def normalize_merchant(raw_description: str) -> tuple[str, Optional[str]]:
     # Handle slash/dash delimited UPI strings like UPI/P2M/394812/SWIGGY*BLR/pay
     text = UPI_HANDLE_RE.sub(" ", text)
     text = CARD_MASK_RE.sub(" ", text)
+    text = IFSC_RE.sub(" ", text)
 
     # Replace separators with spaces
     cleaned = re.sub(r"[/\\|*_~:,;()\[\]{}]+", " ", text)
@@ -89,8 +91,11 @@ def normalize_merchant(raw_description: str) -> tuple[str, Optional[str]]:
     cleaned = LONG_NUM_RE.sub(" ", cleaned)
     cleaned = NOISE_TOKENS_RE.sub(" ", cleaned)
 
-    # Keep alphanumeric words, collapse whitespace
-    tokens = [tok.lower() for tok in re.findall(r"[A-Za-z][A-Za-z0-9&'.]{1,}", cleaned)]
+    # Keep alphanumeric words, collapse whitespace, strip trailing punctuation
+    tokens = [
+        tok.lower().strip(".,;:'\"!?-")
+        for tok in re.findall(r"[A-Za-z][A-Za-z0-9&'.]{1,}", cleaned)
+    ]
     # Filter single-letter noise except meaningful ones
     tokens = [t for t in tokens if len(t) > 1 and t not in {"the", "for", "from", "to", "via", "and"}]
 
@@ -99,7 +104,7 @@ def normalize_merchant(raw_description: str) -> tuple[str, Optional[str]]:
         return (fallback[:64] or "unknown"), rail
 
     # Keep up to first 4 meaningful tokens for clean canonical merchant
-    merchant = " ".join(tokens[:4])
+    merchant = " ".join(tokens[:4]).strip(".,;:- ")
     return merchant[:120], rail
 
 
@@ -242,6 +247,7 @@ def parse_csv_bytes(
         "debit": c_deb,
         "credit": c_cred,
         "direction": c_dir,
+        "headers": cols,
     }
 
     parsed_rows: list[ParsedCsvRow] = []
