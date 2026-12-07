@@ -58,30 +58,30 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-md p-6 space-y-4 rounded-[24px] bg-[#141414] border border-[#2B2B2B] shadow-2xl text-[#F5F5F5]">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="w-full max-w-md p-6 space-y-4 rounded-[24px] bg-[#0E0E0E] border border-[#242424] shadow-2xl text-white">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-[#F5F5F5]">New Manual Transaction</h3>
+          <h3 className="text-sm font-semibold text-white">New Manual Transaction</h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full border border-[#2B2B2B] text-[#A4A4A4] hover:border-[#EFD395] hover:text-[#EFD395]"
+            className="p-1.5 rounded-full border border-[#242424] text-[#9A9A9A] hover:border-[#FF5500] hover:text-[#FF5500]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#0B0B0B] border border-[#262625]">
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#050505] border border-[#242424]">
             {(["debit", "credit"] as const).map((dir) => (
               <button
                 key={dir}
                 type="button"
                 onClick={() => setDirection(dir)}
-                className={`py-1.5 rounded-full font-semibold capitalize transition ${
+                className={`py-1.5 rounded-full font-bold capitalize transition ${
                   direction === dir
-                    ? "bg-[#EFD395] text-[#131313]"
-                    : "text-[#777674] hover:text-[#D1D1D1]"
+                    ? "bg-[#FF5500] text-black"
+                    : "text-[#737373] hover:text-[#D4D4D4]"
                 }`}
               >
                 {dir === "debit" ? "Debit (Expense)" : "Credit (Income)"}
@@ -91,17 +91,17 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="font-medium text-[#A4A4A4]">Date</label>
+              <label className="font-medium text-[#9A9A9A]">Date</label>
               <input
                 type="date"
                 value={txDate}
                 onChange={(e) => setTxDate(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-xl border border-[#2B2B2B] bg-[#0B0B0B] text-[#F5F5F5] tabular-nums [color-scheme:dark]"
+                className="w-full px-3 py-2 rounded-xl border border-[#242424] bg-[#050505] text-white font-mono tabular-nums [color-scheme:dark]"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-medium text-[#A4A4A4]">Amount</label>
+              <label className="font-medium text-[#9A9A9A]">Amount</label>
               <input
                 type="number"
                 step="0.01"
@@ -110,31 +110,31 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="450.00"
                 required
-                className="w-full px-3 py-2 rounded-xl border border-[#2B2B2B] bg-[#0B0B0B] text-[#F5F5F5] tabular-nums"
+                className="w-full px-3 py-2 rounded-xl border border-[#242424] bg-[#050505] text-white font-mono tabular-nums"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="font-medium text-[#A4A4A4]">Merchant / Description</label>
+            <label className="font-medium text-[#9A9A9A]">Merchant / Description</label>
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Blue Tokai Coffee"
               required
-              className="w-full px-3 py-2 rounded-xl border border-[#2B2B2B] bg-[#0B0B0B] text-[#F5F5F5]"
+              className="w-full px-3 py-2 rounded-xl border border-[#242424] bg-[#050505] text-white"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="font-medium text-[#A4A4A4]">
+            <label className="font-medium text-[#9A9A9A]">
               Category (leave Auto for 3-Tier Glass-Box)
             </label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#2B2B2B] bg-[#0B0B0B] text-[#D1D1D1] [color-scheme:dark]"
+              className="w-full px-3 py-2 rounded-xl border border-[#242424] bg-[#050505] text-[#D4D4D4] [color-scheme:dark]"
             >
               <option value="">Auto-categorize (Rules → Heuristic → ML)</option>
               {categories.map((c) => (
@@ -146,34 +146,34 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="font-medium text-[#A4A4A4]">Notes (optional)</label>
+            <label className="font-medium text-[#9A9A9A]">Notes (optional)</label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional note"
-              className="w-full px-3 py-2 rounded-xl border border-[#2B2B2B] bg-[#0B0B0B] text-[#F5F5F5]"
+              className="w-full px-3 py-2 rounded-xl border border-[#242424] bg-[#050505] text-white"
             />
           </div>
 
           {error && (
-            <div className="p-2.5 rounded-xl bg-[#1A1916] border border-[#EFD395]/30 text-[#EFD395] font-medium">
+            <div className="p-2.5 rounded-xl bg-[#1A110C] border border-[#FF5500]/40 text-[#FF8C38] font-medium">
               {error}
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#262625]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#242424]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-full border border-[#2B2B2B] text-[#D1D1D1] font-medium"
+              className="px-4 py-1.5 rounded-full border border-[#242424] text-[#D4D4D4] font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-1.5 rounded-full bg-[#EFD395] hover:bg-[#F5DFA8] text-[#131313] font-semibold"
+              className="px-5 py-1.5 rounded-full bg-[#FF5500] hover:bg-[#FF6B1A] text-black font-bold"
             >
               {saving ? "Saving..." : "Save Transaction"}
             </button>

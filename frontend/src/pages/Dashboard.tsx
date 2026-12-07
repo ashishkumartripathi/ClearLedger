@@ -154,13 +154,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const unreadAlertsCount = summary?.unread_alerts_count ?? 0;
 
   return (
-    <div className="relative min-h-screen flex bg-[#030303] text-[#F5F5F5]">
-      {/* Velvet Matte Black Studio Canvas (#131313 top-center -> #030303 edges) */}
+    <div className="relative min-h-screen flex bg-[#050505] text-[#F5F5F5]">
+      {/* Carbon Micro-Dot Architectural Grid + Top-Left Ambient Solar Orange Glow */}
       <div
         className="pointer-events-none fixed inset-0 -z-10"
         style={{
-          background:
-            "radial-gradient(ellipse 80% 55% at 50% 0%, #131313 0%, #0A0A0A 52%, #030303 100%)",
+          backgroundImage:
+            "radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      />
+      <div
+        className="pointer-events-none fixed -top-32 -left-32 w-[620px] h-[620px] rounded-full blur-3xl -z-10"
+        style={{
+          background: "radial-gradient(circle, rgba(255, 85, 0, 0.07) 0%, transparent 70%)",
         }}
       />
 
@@ -192,7 +199,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         />
 
         {loadError && (
-          <div className="noir-card border-[#EFD395]/30 bg-[#1A1916] p-3.5 text-xs text-[#EFD395] font-medium">
+          <div className="carbon-card border-[#FF5500]/40 bg-[#1A110C] p-3.5 text-xs text-[#FF8C38] font-medium">
             Backend connection issue: {loadError}
           </div>
         )}

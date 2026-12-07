@@ -54,14 +54,12 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
 
   if (queue.length === 0) {
     return (
-      <div className="rounded-2xl bg-[#141414]/90 border border-[#262625] px-5 py-4 flex items-center gap-3 text-sm">
-        <span className="p-1.5 rounded-full bg-[#262625] text-[#EFD395]">
+      <div className="rounded-2xl bg-[#0B0B0B]/90 border border-[#242424] px-5 py-4 flex items-center gap-3 text-sm">
+        <span className="p-1.5 rounded-full bg-[#FF5500]/15 text-[#FF8C38]">
           <CheckCircle2 className="w-4 h-4" />
         </span>
-        <span className="font-semibold text-[#F5F5F5]">
-          10-Second Triage Deck is clear
-        </span>
-        <span className="text-xs text-[#A4A4A4]">
+        <span className="font-semibold text-white">10-Second Triage Deck is clear</span>
+        <span className="text-xs text-[#9A9A9A]">
           Every transaction has a high-confidence or rule-backed category.
         </span>
       </div>
@@ -72,23 +70,23 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="p-1.5 rounded-xl bg-[#262625] border border-[#434343] text-[#EFD395]">
+          <span className="p-1.5 rounded-xl bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF5500]">
             <Sparkles className="w-4 h-4" />
           </span>
-          <span className="text-xs font-semibold text-[#F5F5F5]">
+          <span className="text-xs font-semibold text-white">
             {queue.length} transaction{queue.length > 1 ? "s" : ""} waiting
           </span>
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-[#262625] text-[#EFD395] border border-[#434343] font-medium">
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#FF5500]/15 text-[#FF8C38] border border-[#FF5500]/30 font-medium">
             <Keyboard className="w-3 h-3" /> Press 1–9
           </span>
         </div>
 
-        <label className="noir-well px-3 py-1 flex items-center gap-2 text-xs font-medium text-[#D1D1D1] cursor-pointer">
+        <label className="carbon-well px-3 py-1 flex items-center gap-2 text-xs font-medium text-[#D4D4D4] cursor-pointer">
           <input
             type="checkbox"
             checked={rememberMerchant}
             onChange={(e) => setRememberMerchant(e.target.checked)}
-            className="rounded accent-[#EFD395]"
+            className="rounded accent-[#FF5500]"
           />
           Remember for this merchant
         </label>
@@ -96,7 +94,7 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
 
       <div className="relative pb-2">
         {queue.length > 1 && (
-          <div className="absolute inset-x-4 bottom-0 h-5 rounded-2xl bg-[#141414]/70 border border-[#2B2B2B] pointer-events-none" />
+          <div className="absolute inset-x-4 bottom-0 h-5 rounded-2xl bg-[#0E0E0E] border border-[#242424] pointer-events-none" />
         )}
 
         <AnimatePresence mode="wait">
@@ -107,29 +105,31 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, x: 40, transition: { duration: 0.18 } }}
               transition={{ duration: 0.18 }}
-              className="relative z-10 rounded-2xl bg-[#1A1A19] px-5 py-4 border border-[#2B2B2B] shadow-xl space-y-3.5"
+              className="relative z-10 rounded-2xl bg-[#121212] px-5 py-4 border border-[#2A2A2A] shadow-xl space-y-3.5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-base text-[#F5F5F5]">
+                    <span className="font-semibold text-base text-white">
                       {activeTx.clean_merchant}
                     </span>
-                    <span className="text-xs text-[#777674] tabular-nums">{activeTx.tx_date}</span>
+                    <span className="text-xs font-mono text-[#737373] tabular-nums">
+                      {activeTx.tx_date}
+                    </span>
                     {activeTx.payment_rail && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#262625] text-[#EFD395] border border-[#434343]">
+                      <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#FF5500]/15 text-[#FF8C38] border border-[#FF5500]/30">
                         {activeTx.payment_rail}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#828383] mt-0.5 font-mono">
+                  <p className="text-xs text-[#737373] mt-0.5 font-mono">
                     {activeTx.raw_description}
                   </p>
-                  <p className="text-xs text-[#EFD395] mt-1 font-medium">
+                  <p className="text-xs text-[#FF8C38] mt-1 font-medium">
                     {activeTx.explanation}
                   </p>
                 </div>
-                <div className="text-xl font-bold tabular-nums text-[#F5F5F5]">
+                <div className="text-xl font-mono font-bold tabular-nums text-white">
                   {activeTx.direction === "credit" ? "+" : "-"}
                   {formatMoney(activeTx.amount, currency)}
                 </div>
@@ -142,9 +142,9 @@ export const TriageDeck: React.FC<TriageDeckProps> = ({
                     type="button"
                     disabled={savingId === activeTx.id}
                     onClick={() => assignCategory(activeTx.id, cat.id)}
-                    className="group px-3 py-1.5 rounded-full bg-[#141414] border border-[#2B2B2B] text-[#D1D1D1] hover:bg-[#EFD395] hover:text-[#131313] hover:border-[#EFD395] text-xs font-medium flex items-center gap-2 transition-all"
+                    className="group px-3 py-1.5 rounded-full bg-[#0A0A0A] border border-[#242424] text-[#D4D4D4] hover:bg-[#FF5500] hover:text-[#050505] hover:font-bold hover:border-[#FF5500] hover:shadow-[0_0_16px_rgba(255,85,0,0.45)] text-xs font-medium flex items-center gap-2 transition-all"
                   >
-                    <span className="text-[10px] text-[#777674] group-hover:text-[#131313] tabular-nums">
+                    <span className="text-[10px] font-mono text-[#737373] group-hover:text-[#050505] tabular-nums">
                       {idx + 1}
                     </span>
                     <span>{cat.name}</span>

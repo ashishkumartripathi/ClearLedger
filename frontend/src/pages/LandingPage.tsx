@@ -24,8 +24,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#050505] text-white overflow-hidden select-none">
-      {/* Full-Viewport 3D Kinetic Architectural Monolith Field */}
+    <div className="relative min-h-screen bg-[#030303] text-white overflow-hidden select-none">
+      {/* Infinite-Horizon Full-Screen 3D Kinetic Architectural Monolith Field */}
       <MonochromeFieldCanvas
         mutateTrigger={mutateTrigger}
         onTelemetryChange={({ modeName: m, seedHex: s }) => {
@@ -62,14 +62,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => onNavigate("/app")}
-            className="pointer-events-auto px-4 py-2 rounded-full border border-white/25 bg-[#050505]/70 backdrop-blur-xl text-xs font-mono tracking-wider text-white hover:bg-white hover:text-black transition"
+            className="pointer-events-auto px-4 py-2 rounded-full border border-white/25 bg-[#030303]/70 backdrop-blur-xl text-xs font-mono tracking-wider text-white hover:bg-white hover:text-black transition"
           >
             [ ENTER APP → ]
           </button>
         </header>
 
-        {/* Center-Left Hero sitting cleanly in dark negative space */}
-        <main className="my-auto py-12 max-w-2xl space-y-6">
+        {/* Center-Left Hero with subtle dark radial scrim over full-screen 3D */}
+        <main className="relative my-auto py-12 max-w-2xl space-y-6">
+          <div className="pointer-events-none absolute -inset-x-10 -inset-y-8 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(3,3,3,0.72)_0%,transparent_72%)]" />
           <p className="font-mono text-[11px] sm:text-xs tracking-[0.25em] text-neutral-400 uppercase">
             ZERO-LOGIN · GLASS-BOX EXPENSE INTELLIGENCE
           </p>

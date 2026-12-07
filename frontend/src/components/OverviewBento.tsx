@@ -4,7 +4,10 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { ArrowUpRight, Info, SlidersHorizontal, TrendingUp } from "lucide-react";
 import { formatMoney } from "../api/client";
 import type { AnalyticsSummary, AnomalyAlert, Category, HeatmapResponse, Transaction } from "../types";
+import { AnimatedNumber } from "./AnimatedNumber";
 import { CalmAlertsFeed } from "./RulesAndAlertsPanel";
+import { SpotlightCard } from "./SpotlightCard";
+import { TiltHeroCard } from "./TiltHeroCard";
 import { TriageDeck } from "./TriageDeck";
 
 interface OverviewBentoProps {
@@ -21,7 +24,7 @@ interface OverviewBentoProps {
 
 type SubTab = "review" | "recent" | "alerts";
 
-const DONUT_PALETTE = ["#EFD395", "#D1D1D1", "#828383", "#4B4A48", "#2B2B2B"];
+const DONUT_PALETTE = ["#FF5500", "#FFFFFF", "#9A9A9A", "#404040", "#242424"];
 
 export const OverviewBento: React.FC<OverviewBentoProps> = ({
   summary,
@@ -95,88 +98,27 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
     <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
       {/* LEFT PRIMARY COLUMN */}
       <div className="space-y-6 min-w-0">
-        {/* Top Row: 2 Signature Cards */}
+        {/* Top Row: 3D Tilt Hero Card + Spotlight Month Spent Card */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* 1. Hero Card — Safe to Spend Today (Smoked Metallic + Champagne Gold) */}
-          <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-[#24221D] via-[#171614] to-[#121212] border border-[#EFD395]/25 p-6 flex flex-col justify-between min-h-[235px] shadow-[0_24px_54px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(239,211,149,0.14)]">
-            <div
-              className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full blur-3xl"
-              style={{
-                background: "radial-gradient(circle, rgba(239, 211, 149, 0.18) 0%, transparent 70%)",
-              }}
-            />
+          <TiltHeroCard
+            month={summary.month}
+            currency={currency}
+            safeToSpendToday={summary.safe_to_spend_today}
+            budgetUsedPct={budgetUsedPct}
+            daysRemaining={summary.days_remaining}
+            totalIncome={summary.total_income}
+          />
 
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A4A4A4]">
-                Safe to Spend Today
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#262625] border border-[#434343] text-[#EFD395] text-[11px] font-mono">
-                {summary.month}
-              </span>
-            </div>
-
-            <div className="my-2">
-              <div className="text-4xl font-bold tracking-tight tabular-nums text-[#EFD395]">
-                {formatMoney(summary.safe_to_spend_today, currency)}
-              </div>
-              <svg
-                viewBox="0 0 280 46"
-                className="w-full h-11 mt-2"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,34 C35,28 55,14 95,22 C135,30 165,10 210,18 C240,24 260,12 280,15"
-                  fill="none"
-                  stroke="#EFD395"
-                  strokeOpacity="0.85"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M0,38 C45,35 80,26 125,29 C170,32 215,20 280,24"
-                  fill="none"
-                  stroke="#828383"
-                  strokeOpacity="0.5"
-                  strokeWidth="1.2"
-                  strokeDasharray="4 4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
-
-            <div className="grid grid-cols-3 pt-3 border-t border-[#2B2B2B] text-xs">
-              <div className="pr-2">
-                <div className="text-[#777674] text-[10px] uppercase tracking-wider">Budget Used</div>
-                <div className="font-semibold text-sm tabular-nums text-[#F5F5F5] mt-0.5">
-                  {budgetUsedPct}%
-                </div>
-              </div>
-              <div className="px-3 border-l border-[#2B2B2B]">
-                <div className="text-[#777674] text-[10px] uppercase tracking-wider">Days Left</div>
-                <div className="font-semibold text-sm tabular-nums text-[#F5F5F5] mt-0.5">
-                  {summary.days_remaining}
-                </div>
-              </div>
-              <div className="pl-3 border-l border-[#2B2B2B]">
-                <div className="text-[#777674] text-[10px] uppercase tracking-wider">Income</div>
-                <div className="font-semibold text-sm tabular-nums text-[#EFD395] mt-0.5 truncate">
-                  {formatMoney(summary.total_income, currency)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Month Spent & Monochrome + Gold Donut Card */}
-          <div className="noir-card p-6 flex items-center justify-between gap-4 min-h-[235px]">
+          <SpotlightCard className="p-6 flex items-center justify-between gap-4 min-h-[240px]">
             <div className="flex flex-col justify-between h-full space-y-4">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#777674]">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#737373]">
                   Month Spent
                 </span>
-                <div className="mt-1.5 text-3xl font-bold tracking-tight tabular-nums text-[#F5F5F5]">
-                  {formatMoney(summary.total_spent, currency)}
+                <div className="mt-1.5 text-3xl font-bold tracking-tight font-mono text-white">
+                  <AnimatedNumber value={summary.total_spent} currency={currency} />
                 </div>
-                <p className="mt-1 text-xs text-[#A4A4A4] tabular-nums">
+                <p className="mt-1 text-xs text-[#9A9A9A] font-mono tabular-nums">
                   of {formatMoney(summary.total_budget, currency)} budget
                 </p>
               </div>
@@ -185,15 +127,15 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
                 <button
                   type="button"
                   onClick={onOpenBudgets}
-                  className="px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#EFD395]/35 hover:border-[#EFD395] text-[#EFD395] text-xs font-medium inline-flex items-center gap-1.5 transition"
+                  className="px-3.5 py-1.5 rounded-full bg-[#090909] border border-[#FF5500]/40 hover:border-[#FF5500] text-[#FF8C38] text-xs font-medium inline-flex items-center gap-1.5 transition"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   Edit Budgets
                 </button>
-                <span className="px-2.5 py-1 rounded-full bg-[#262625] border border-[#2B2B2B] text-[11px] font-medium tabular-nums text-[#D1D1D1]">
+                <span className="px-2.5 py-1 rounded-full bg-[#141414] border border-[#242424] text-[11px] font-mono text-[#D4D4D4]">
                   Net{" "}
-                  <strong className={summary.net_cashflow >= 0 ? "text-[#EFD395]" : "text-[#A4A4A4]"}>
-                    {formatMoney(summary.net_cashflow, currency)}
+                  <strong className={summary.net_cashflow >= 0 ? "text-[#FF8C38]" : "text-[#9A9A9A]"}>
+                    <AnimatedNumber value={summary.net_cashflow} currency={currency} />
                   </strong>
                 </span>
               </div>
@@ -201,7 +143,7 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
 
             <div className="w-36 h-36 shrink-0">
               {ringData.length === 0 ? (
-                <div className="w-full h-full rounded-full border-[12px] border-[#262625] flex items-center justify-center text-[10px] text-[#777674]">
+                <div className="w-full h-full rounded-full border-[12px] border-[#242424] flex items-center justify-center text-[10px] text-[#737373]">
                   No data
                 </div>
               ) : (
@@ -223,24 +165,24 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
                     <Tooltip
                       formatter={(v: number) => formatMoney(v, currency)}
                       contentStyle={{
-                        backgroundColor: "rgba(20, 20, 20, 0.95)",
-                        border: "1px solid #434343",
+                        backgroundColor: "rgba(14, 14, 14, 0.96)",
+                        border: "1px solid #333333",
                         borderRadius: "14px",
                         color: "#F5F5F5",
                         fontSize: "11px",
                       }}
-                      itemStyle={{ color: "#EFD395" }}
+                      itemStyle={{ color: "#FF8C38" }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
               )}
             </div>
-          </div>
+          </SpotlightCard>
         </div>
 
-        {/* Middle Strip: Editorial Underline Sub-Tabs */}
-        <div className="noir-card p-5 space-y-4">
-          <div className="flex flex-wrap items-center gap-6 border-b border-[#262625] pb-2">
+        {/* Middle Strip: Razor-Sharp #FF5500 Sub-Tabs */}
+        <SpotlightCard className="p-5 space-y-4">
+          <div className="flex flex-wrap items-center gap-6 border-b border-[#242424] pb-2">
             {(
               [
                 { id: "review", label: `Needs Review (${needsReviewQueue.length})` },
@@ -254,16 +196,16 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setSubTab(t.id)}
-                  className={`relative pb-2 text-xs sm:text-sm font-medium transition-colors ${
-                    active ? "text-[#F5F5F5]" : "text-[#777674] hover:text-[#D1D1D1]"
+                  className={`relative pb-2 text-xs sm:text-sm font-semibold transition-colors ${
+                    active ? "text-white" : "text-[#737373] hover:text-[#D4D4D4]"
                   }`}
                 >
                   {t.label}
                   {active && (
                     <motion.span
                       layoutId="overview-subtab"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                      className="absolute left-0 right-0 -bottom-[9px] h-[2px] bg-[#EFD395] rounded-full"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute left-0 right-0 -bottom-[9px] h-[2px] bg-[#FF5500] shadow-[0_0_10px_#FF5500] rounded-full"
                     />
                   )}
                 </button>
@@ -285,26 +227,28 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
               {transactions.slice(0, 8).map((tx) => (
                 <div
                   key={tx.id}
-                  className="rounded-2xl bg-[#141414]/90 border border-[#262625] hover:border-[#434343] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 transition"
+                  className="rounded-2xl bg-[#0B0B0B]/90 border border-[#242424] hover:border-[#FF5500]/35 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 transition"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-[#F5F5F5] truncate">
+                      <span className="font-semibold text-sm text-white truncate">
                         {tx.clean_merchant}
                       </span>
-                      <span className="text-[11px] text-[#777674] tabular-nums">{tx.tx_date}</span>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#262625] border border-[#333332] text-[#EFD395]">
+                      <span className="text-[11px] font-mono text-[#737373] tabular-nums">
+                        {tx.tx_date}
+                      </span>
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF8C38]">
                         {tx.category_name ?? "Uncategorized"}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#828383] mt-0.5 flex items-center gap-1 truncate">
-                      <Info className="w-3 h-3 shrink-0" />
+                    <div className="text-[11px] text-[#9A9A9A] mt-0.5 flex items-center gap-1 truncate">
+                      <Info className="w-3 h-3 shrink-0 text-[#737373]" />
                       <span className="truncate">{tx.explanation}</span>
                     </div>
                   </div>
                   <div
-                    className={`text-sm font-semibold tabular-nums ${
-                      tx.direction === "credit" ? "text-[#EFD395]" : "text-[#F5F5F5]"
+                    className={`text-sm font-mono font-semibold tabular-nums ${
+                      tx.direction === "credit" ? "text-[#FF8C38]" : "text-white"
                     }`}
                   >
                     {tx.direction === "credit" ? "+" : "-"}
@@ -313,7 +257,7 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
                 </div>
               ))}
               {transactions.length === 0 && (
-                <div className="py-8 text-center text-xs text-[#777674]">
+                <div className="py-8 text-center text-xs text-[#737373]">
                   No transactions yet — click the Sparkles icon in the left rail to load 6-month demo data.
                 </div>
               )}
@@ -329,46 +273,46 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
               title="Calm Alerts"
             />
           )}
-        </div>
+        </SpotlightCard>
       </div>
 
-      {/* RIGHT INSIGHT RAIL (3 noir-card widgets) */}
+      {/* RIGHT INSIGHT RAIL (3 SpotlightCard telemetry widgets) */}
       <aside className="space-y-5">
         {/* 1. Budget Pace Widget */}
-        <div className="noir-card p-5 space-y-4">
+        <SpotlightCard className="p-5 space-y-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#262625] border border-[#434343] text-[#EFD395] font-bold text-sm flex items-center justify-center tabular-nums shrink-0">
-              {budgetUsedPct}%
+            <div className="w-12 h-12 rounded-2xl bg-[#FF5500]/15 border border-[#FF5500]/35 text-[#FF8C38] font-mono font-bold text-sm flex items-center justify-center shrink-0">
+              <AnimatedNumber value={budgetUsedPct} format="percent" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-[#F5F5F5]">Budget Pace</h3>
-              <p className="text-xs text-[#A4A4A4] tabular-nums">
+              <h3 className="text-sm font-semibold text-white">Budget Pace</h3>
+              <p className="text-xs font-mono text-[#9A9A9A] tabular-nums">
                 Today · {elapsedPct}% of month elapsed
               </p>
             </div>
           </div>
 
-          <div className="relative h-2.5 w-full rounded-full bg-[#2B2B2B] overflow-visible">
+          <div className="relative h-2.5 w-full rounded-full bg-[#242424] overflow-visible">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#A4A4A4] to-[#EFD395] transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#FF5500] to-[#FF8C38] shadow-[0_0_12px_rgba(255,85,0,0.45)] transition-all duration-500"
               style={{ width: `${Math.min(budgetUsedPct, 100)}%` }}
             />
             <div
-              className="absolute -top-1 -bottom-1 w-0.5 bg-[#FFFFFF] rounded-full shadow-[0_0_6px_#FFFFFF]"
+              className="absolute -top-1 -bottom-1 w-0.5 bg-white rounded-full shadow-[0_0_6px_#FFFFFF]"
               style={{ left: `${Math.min(Math.max(elapsedPct, 3), 97)}%` }}
               title={`Today: ${elapsedPct}%`}
             />
           </div>
-        </div>
+        </SpotlightCard>
 
-        {/* 2. Daily Spend Bars (Black Suede normal, Champagne Gold peak) */}
-        <div className="noir-card p-5 space-y-4">
+        {/* 2. Daily Spend Bars (Carbon normal, Glowing #FF5500 Peak) */}
+        <SpotlightCard className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-[#F5F5F5]">Daily Spend Bars</h3>
-              <p className="text-xs text-[#A4A4A4]">Last 7 active days</p>
+              <h3 className="text-sm font-semibold text-white">Daily Spend Bars</h3>
+              <p className="text-xs text-[#9A9A9A]">Last 7 active days</p>
             </div>
-            <TrendingUp className="w-4 h-4 text-[#EFD395]" />
+            <TrendingUp className="w-4 h-4 text-[#FF5500]" />
           </div>
 
           <div className="relative h-32 flex items-end justify-between gap-2 pt-4">
@@ -380,7 +324,7 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
               <path
                 d="M10,40 Q60,18 110,32 T200,22"
                 fill="none"
-                stroke="#777674"
+                stroke="#525252"
                 strokeWidth="1.2"
                 strokeDasharray="3 3"
               />
@@ -395,53 +339,53 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
                 <div
                   className={`w-full max-w-[22px] rounded-full transition-all duration-300 ${
                     d.isPeak
-                      ? "bg-[#EFD395] shadow-[0_0_18px_rgba(239,211,149,0.45)]"
-                      : "bg-[#434343]"
+                      ? "bg-gradient-to-t from-[#FF5500] to-[#FF8C38] shadow-[0_0_18px_rgba(255,85,0,0.6)]"
+                      : "bg-[#2A2A2A]"
                   }`}
                   style={{ height: `${d.pct}%` }}
                 />
-                <span className="text-[10px] font-medium text-[#777674]">{d.label}</span>
+                <span className="text-[10px] font-mono text-[#737373]">{d.label}</span>
               </div>
             ))}
           </div>
 
-          <div className="pt-3 border-t border-[#262625] flex items-center justify-between text-xs">
-            <span className="text-[#A4A4A4]">
-              Peak: <strong className="text-[#F5F5F5] tabular-nums">{formatMoney(peakDayAmount, currency)}</strong>
+          <div className="pt-3 border-t border-[#242424] flex items-center justify-between text-xs font-mono">
+            <span className="text-[#9A9A9A]">
+              Peak: <strong className="text-white tabular-nums">{formatMoney(peakDayAmount, currency)}</strong>
             </span>
-            <span className="text-[#A4A4A4] tabular-nums">
-              Review: <strong className="text-[#EFD395]">{needsReviewQueue.length}</strong>
+            <span className="text-[#9A9A9A] tabular-nums">
+              Review: <strong className="text-[#FF5500]">{needsReviewQueue.length}</strong>
             </span>
           </div>
-        </div>
+        </SpotlightCard>
 
         {/* 3. Quick Trim Projection Widget */}
-        <button
-          type="button"
-          onClick={onOpenAnalytics}
-          className="noir-card noir-card-hover w-full p-5 text-left space-y-3"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="px-3 py-2 rounded-2xl bg-[#262625] border border-[#434343] text-[#EFD395] font-bold text-xs tabular-nums">
-                +15%
+        <SpotlightCard hoverable className="p-5">
+          <button
+            type="button"
+            onClick={onOpenAnalytics}
+            className="w-full text-left space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="px-3 py-2 rounded-2xl bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF8C38] font-mono font-bold text-xs tabular-nums">
+                  +15%
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-white">Quick Trim Projection</h3>
+                  <p className="text-xs font-mono text-[#9A9A9A]">
+                    Save <AnimatedNumber value={quickTrimMonthly} currency={currency} className="text-[#FF8C38] font-semibold" />/mo
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm font-semibold text-[#F5F5F5]">
-                  Quick Trim Projection
-                </h3>
-                <p className="text-xs text-[#A4A4A4] tabular-nums">
-                  Save {formatMoney(quickTrimMonthly, currency)}/mo
-                </p>
-              </div>
+              <ArrowUpRight className="w-4 h-4 text-[#737373]" />
             </div>
-            <ArrowUpRight className="w-4 h-4 text-[#777674]" />
-          </div>
 
-          <div className="h-2 w-full rounded-full bg-[#2B2B2B] overflow-hidden">
-            <div className="h-full w-3/5 rounded-full bg-[#EFD395]" />
-          </div>
-        </button>
+            <div className="h-2 w-full rounded-full bg-[#242424] overflow-hidden">
+              <div className="h-full w-3/5 rounded-full bg-gradient-to-r from-[#FF5500] to-[#FF8C38]" />
+            </div>
+          </button>
+        </SpotlightCard>
       </aside>
     </div>
   );

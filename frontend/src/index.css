@@ -7,23 +7,23 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Noir & Champagne Primary Surface */
-  .noir-card {
-    @apply bg-gradient-to-b from-[#1A1A19]/95 to-[#141414]/95 backdrop-blur-xl border border-[#2B2B2B] rounded-[24px] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.05)];
+  /* Carbon Black & Solar Orange Primary Surface */
+  .carbon-card {
+    @apply bg-gradient-to-b from-[#141414]/95 to-[#0E0E0E]/95 backdrop-blur-xl border border-[#242424] rounded-[24px] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.04)];
   }
 
-  .noir-card-hover {
-    @apply transition-all duration-300 hover:border-[#434343] hover:from-[#212120]/95;
+  .carbon-card-hover {
+    @apply transition-all duration-300 hover:border-[#3A3A3A] hover:from-[#181818]/95;
   }
 
-  /* Secondary Recessed Surface */
-  .noir-well {
-    @apply bg-[#0B0B0B]/90 border border-[#262625] rounded-full;
+  /* Recessed Carbon Well */
+  .carbon-well {
+    @apply bg-[#090909]/90 border border-[#242424] rounded-full;
   }
 }
 
-/* Champagne Gold Range Slider */
-input[type="range"].noir-slider {
+/* Molten Solar Orange Slider */
+input[type="range"].solar-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
@@ -31,29 +31,30 @@ input[type="range"].noir-slider {
   outline: none;
 }
 
-input[type="range"].noir-slider::-webkit-slider-thumb {
+input[type="range"].solar-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #F5F5F5;
-  border: 2.5px solid #EFD395;
-  box-shadow: 0 2px 12px rgba(239, 211, 149, 0.45);
+  background: #ffffff;
+  border: 2.5px solid #ff5500;
+  box-shadow: 0 0 14px rgba(255, 85, 0, 0.7);
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-input[type="range"].noir-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.14);
+input[type="range"].solar-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+  box-shadow: 0 0 18px rgba(255, 140, 56, 0.9);
 }
 
-input[type="range"].noir-slider::-moz-range-thumb {
+input[type="range"].solar-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #F5F5F5;
-  border: 2.5px solid #EFD395;
-  box-shadow: 0 2px 12px rgba(239, 211, 149, 0.45);
+  background: #ffffff;
+  border: 2.5px solid #ff5500;
+  box-shadow: 0 0 14px rgba(255, 85, 0, 0.7);
   cursor: pointer;
 }

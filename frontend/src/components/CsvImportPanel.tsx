@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { CheckCircle2, FileSpreadsheet, Sparkles, Trash2, UploadCloud, X } from "lucide-react";
 import { api } from "../api/client";
 import type { CsvIngestResponse, CsvPreviewResponse, ImportBatch } from "../types";
+import { SpotlightCard } from "./SpotlightCard";
 
 interface CsvImportPanelProps {
   batches: ImportBatch[];
@@ -108,11 +109,11 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Smart CSV Dropzone */}
-      <div className="noir-card p-6 space-y-4">
+      <SpotlightCard className="p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-[#F5F5F5]">Smart CSV Dropzone</h3>
-            <p className="text-xs text-[#A4A4A4]">
+            <h3 className="text-sm font-semibold text-white">Smart CSV Dropzone</h3>
+            <p className="text-xs text-[#9A9A9A]">
               Preview & verify column mappings before committing locally
             </p>
           </div>
@@ -121,7 +122,7 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
               type="button"
               onClick={onSeedDemo}
               disabled={busyDemo}
-              className="px-3.5 py-1.5 rounded-full bg-[#EFD395] hover:bg-[#F5DFA8] text-[#131313] text-xs font-semibold flex items-center gap-1.5 transition"
+              className="px-3.5 py-1.5 rounded-full bg-[#FF5500] hover:bg-[#FF6B1A] text-black text-xs font-bold flex items-center gap-1.5 shadow-[0_0_20px_-4px_rgba(255,85,0,0.5)] transition"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Load 6-Month Demo
@@ -144,8 +145,8 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
           onClick={() => fileRef.current?.click()}
           className={`border-2 border-dashed rounded-2xl p-7 text-center cursor-pointer transition-all ${
             dragging
-              ? "border-[#EFD395] bg-[#262625]/70"
-              : "border-[#434343] bg-[#0B0B0B]/60 hover:border-[#EFD395]"
+              ? "border-[#FF5500] bg-[#FF5500]/10"
+              : "border-[#333333] bg-[#090909]/70 hover:border-[#FF5500]"
           }`}
         >
           <input
@@ -159,48 +160,48 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
               e.target.value = "";
             }}
           />
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[#262625] border border-[#434343] text-[#EFD395] flex items-center justify-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF5500] flex items-center justify-center">
             <UploadCloud className="w-5 h-5" />
           </div>
-          <p className="text-xs font-semibold text-[#F5F5F5]">
+          <p className="text-xs font-semibold text-white">
             {uploading ? "Analyzing CSV columns..." : "Drop bank CSV here or click to browse"}
           </p>
-          <p className="text-[11px] text-[#777674] mt-1">
+          <p className="text-[11px] text-[#737373] mt-1">
             Processed 100% locally · SHA-256 deduplicated
           </p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-2xl bg-[#1A1916] border border-[#EFD395]/30 text-[#EFD395] text-xs font-medium">
+          <div className="p-3 rounded-2xl bg-[#1A110C] border border-[#FF5500]/40 text-[#FF8C38] text-xs font-medium">
             {error}
           </div>
         )}
 
         {result && (
-          <div className="p-3.5 rounded-2xl bg-[#262625] border border-[#EFD395]/30 text-xs space-y-1">
-            <div className="flex items-center gap-1.5 font-semibold text-[#EFD395]">
+          <div className="p-3.5 rounded-2xl bg-[#FF5500]/10 border border-[#FF5500]/30 text-xs space-y-1">
+            <div className="flex items-center gap-1.5 font-semibold text-[#FF8C38]">
               <CheckCircle2 className="w-4 h-4" />
               Imported {result.filename}
             </div>
-            <div className="text-[#D1D1D1] tabular-nums">
+            <div className="text-[#D4D4D4] font-mono tabular-nums">
               {result.rows_inserted} inserted · {result.rows_deduped} duplicates skipped ·{" "}
               {result.needs_review_count} needs review · {result.alerts_created} alerts found
             </div>
           </div>
         )}
-      </div>
+      </SpotlightCard>
 
       {/* Import History + Undo Import */}
-      <div className="noir-card p-6 space-y-4">
+      <SpotlightCard className="p-6 space-y-4">
         <div>
-          <h3 className="text-sm font-semibold text-[#F5F5F5]">Import History</h3>
-          <p className="text-xs text-[#A4A4A4]">
+          <h3 className="text-sm font-semibold text-white">Import History</h3>
+          <p className="text-xs text-[#9A9A9A]">
             1-click Undo Import removes the entire batch and its transactions cleanly
           </p>
         </div>
 
         {batches.length === 0 ? (
-          <div className="py-12 text-center text-xs text-[#777674]">
+          <div className="py-12 text-center text-xs text-[#737373]">
             No CSV batches imported yet.
           </div>
         ) : (
@@ -208,15 +209,15 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
             {batches.map((b) => (
               <div
                 key={b.id}
-                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#141414]/90 border border-[#262625] text-xs"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#0B0B0B]/90 border border-[#242424] text-xs"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="p-2 rounded-xl bg-[#262625] border border-[#434343] text-[#EFD395] shrink-0">
+                  <span className="p-2 rounded-xl bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF5500] shrink-0">
                     <FileSpreadsheet className="w-4 h-4" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-semibold text-[#F5F5F5] truncate">{b.filename}</div>
-                    <div className="text-[11px] text-[#828383] tabular-nums">
+                    <div className="font-semibold text-white truncate">{b.filename}</div>
+                    <div className="text-[11px] font-mono text-[#737373] tabular-nums">
                       {b.rows_inserted} inserted · {b.rows_deduped} skipped
                     </div>
                   </div>
@@ -225,7 +226,7 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => handleUndo(b.id)}
-                  className="px-3 py-1.5 rounded-full bg-[#141414] border border-[#2B2B2B] hover:border-[#EFD395] hover:text-[#EFD395] text-[#D1D1D1] text-[11px] font-medium flex items-center gap-1 shrink-0 transition"
+                  className="px-3 py-1.5 rounded-full bg-[#141414] border border-[#242424] hover:border-[#FF5500] hover:text-[#FF5500] text-[#D4D4D4] text-[11px] font-medium flex items-center gap-1 shrink-0 transition"
                 >
                   <Trash2 className="w-3 h-3" />
                   Undo Import
@@ -234,18 +235,18 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
             ))}
           </div>
         )}
-      </div>
+      </SpotlightCard>
 
       {/* CSV Column-Mapper Preview Modal */}
       {previewData && pendingFile && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl p-6 space-y-4 rounded-[24px] bg-[#141414] border border-[#2B2B2B] shadow-2xl max-h-[90vh] overflow-y-auto text-[#F5F5F5]">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl p-6 space-y-4 rounded-[24px] bg-[#0E0E0E] border border-[#242424] shadow-2xl max-h-[90vh] overflow-y-auto text-[#F5F5F5]">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-[#F5F5F5]">
+                <h3 className="text-sm font-semibold text-white">
                   Verify CSV Column Mapping — {previewData.filename}
                 </h3>
-                <p className="text-xs text-[#A4A4A4]">
+                <p className="text-xs font-mono text-[#9A9A9A]">
                   {previewData.rows_total} rows detected · Previewing first {previewData.preview_rows.length}
                 </p>
               </div>
@@ -255,7 +256,7 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
                   setPendingFile(null);
                   setPreviewData(null);
                 }}
-                className="p-1.5 rounded-full border border-[#2B2B2B] text-[#A4A4A4] hover:border-[#EFD395] hover:text-[#EFD395]"
+                className="p-1.5 rounded-full border border-[#242424] text-[#9A9A9A] hover:border-[#FF5500] hover:text-[#FF5500]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -272,13 +273,13 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
                 ] as const
               ).map(([key, label]) => (
                 <div key={key} className="space-y-1">
-                  <label className="font-medium text-[#A4A4A4]">{label}</label>
+                  <label className="font-medium text-[#9A9A9A]">{label}</label>
                   <select
                     value={colMap[key]}
                     onChange={(e) =>
                       void handleRemapPreview({ ...colMap, [key]: e.target.value })
                     }
-                    className="w-full px-2.5 py-1.5 rounded-xl border border-[#2B2B2B] bg-[#0B0B0B] text-[#D1D1D1] text-xs [color-scheme:dark]"
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-[#242424] bg-[#050505] text-[#D4D4D4] text-xs [color-scheme:dark]"
                   >
                     <option value="">(Auto / None)</option>
                     {previewData.headers.map((h) => (
@@ -291,9 +292,9 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
               ))}
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-[#262625]">
+            <div className="overflow-x-auto rounded-2xl border border-[#242424]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#1D1D1C] text-[#828383] uppercase">
+                <thead className="bg-[#141414] text-[#737373] font-mono uppercase">
                   <tr>
                     <th className="px-3 py-2">Date</th>
                     <th className="px-3 py-2">Merchant</th>
@@ -301,13 +302,13 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
                     <th className="px-3 py-2 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#262625] bg-[#141414]">
+                <tbody className="divide-y divide-[#242424] bg-[#0B0B0B]">
                   {previewData.preview_rows.map((r, i) => (
                     <tr key={i}>
-                      <td className="px-3 py-2 tabular-nums text-[#828383]">{r.tx_date}</td>
-                      <td className="px-3 py-2 font-semibold text-[#F5F5F5]">{r.clean_merchant}</td>
-                      <td className="px-3 py-2 text-[#D1D1D1]">{r.category_name}</td>
-                      <td className="px-3 py-2 text-right font-semibold tabular-nums text-[#EFD395]">
+                      <td className="px-3 py-2 font-mono tabular-nums text-[#737373]">{r.tx_date}</td>
+                      <td className="px-3 py-2 font-semibold text-white">{r.clean_merchant}</td>
+                      <td className="px-3 py-2 text-[#D4D4D4]">{r.category_name}</td>
+                      <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-[#FF8C38]">
                         {r.direction === "credit" ? "+" : "-"}
                         {r.amount.toFixed(2)}
                       </td>
@@ -317,14 +318,14 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
               </table>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#262625]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#242424]">
               <button
                 type="button"
                 onClick={() => {
                   setPendingFile(null);
                   setPreviewData(null);
                 }}
-                className="px-4 py-1.5 rounded-full border border-[#2B2B2B] text-xs font-medium text-[#D1D1D1]"
+                className="px-4 py-1.5 rounded-full border border-[#242424] text-xs font-medium text-[#D4D4D4]"
               >
                 Cancel
               </button>
@@ -332,7 +333,7 @@ export const CsvImportPanel: React.FC<CsvImportPanelProps> = ({
                 type="button"
                 onClick={() => void handleConfirmImport()}
                 disabled={uploading}
-                className="px-4 py-1.5 rounded-full bg-[#EFD395] hover:bg-[#F5DFA8] text-[#131313] text-xs font-semibold"
+                className="px-5 py-1.5 rounded-full bg-[#FF5500] hover:bg-[#FF6B1A] text-black text-xs font-bold shadow-[0_0_20px_-4px_rgba(255,85,0,0.5)]"
               >
                 {uploading ? "Importing..." : `Confirm Import (${previewData.rows_total} rows)`}
               </button>
