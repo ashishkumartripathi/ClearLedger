@@ -235,12 +235,28 @@ export interface ProposedBudgetItem {
   reason: string;
 }
 
+export type ProviderChoice =
+  | "auto"
+  | "local"
+  | "gemini"
+  | "groq"
+  | "openai"
+  | "openrouter"
+  | "ollama";
+
 export interface BudgetChatResponse {
   reply: string;
   engine_used: string;
+  needs_ai_setup?: boolean;
   proposed_budgets: ProposedBudgetItem[];
   follow_up_prompts: string[];
   disclaimer: string;
+}
+
+export interface ChatStatusResponse {
+  active_provider: string;
+  ai_connected: boolean;
+  available_providers: string[];
 }
 
 export interface DemoSeedResponse {

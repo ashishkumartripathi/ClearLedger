@@ -49,27 +49,27 @@ export const TiltHeroCard: React.FC<TiltHeroCardProps> = ({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#1A1310] via-[#121212] to-[#0B0B0B] border border-[#FF5500]/30 p-6 flex flex-col justify-between min-h-[240px] shadow-[0_24px_54px_-18px_rgba(255,85,0,0.22),inset_0_1px_0_rgba(255,140,56,0.16)]"
+        className="relative overflow-hidden rounded-[24px] bg-white dark:bg-gradient-to-br dark:from-[#1A1310] dark:via-[#121212] dark:to-[#0B0B0B] border border-[#FF5500]/25 dark:border-[#FF5500]/30 p-6 flex flex-col justify-between min-h-[240px] shadow-[0_14px_38px_-14px_rgba(255,85,0,0.16)] dark:shadow-[0_24px_54px_-18px_rgba(255,85,0,0.22),inset_0_1px_0_rgba(255,140,56,0.16)]"
       >
         {/* Top-right Ember Glow */}
         <div
-          className="pointer-events-none absolute -top-14 -right-14 w-48 h-48 rounded-full blur-3xl"
+          className="pointer-events-none absolute -top-14 -right-14 w-48 h-48 rounded-full blur-3xl opacity-60 dark:opacity-100"
           style={{
-            background: "radial-gradient(circle, rgba(255, 85, 0, 0.28) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(255, 85, 0, 0.22) 0%, transparent 70%)",
           }}
         />
 
         <div className="relative z-10 flex items-center justify-between">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9A9A9A]">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-[#9A9A9A]">
             Safe to Spend Today
           </span>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#FF5500]/15 border border-[#FF5500]/35 text-[#FF8C38] text-[11px] font-mono">
+          <span className="px-2.5 py-0.5 rounded-full bg-[#FF5500]/10 dark:bg-[#FF5500]/15 border border-[#FF5500]/30 dark:border-[#FF5500]/35 text-[#FF5500] dark:text-[#FF8C38] text-[11px] font-mono">
             {month}
           </span>
         </div>
 
         <div className="relative z-10 my-2">
-          <div className="text-4xl font-bold tracking-tight text-white font-mono">
+          <div className="text-4xl font-bold tracking-tight text-[#0A0A0A] dark:text-white font-mono">
             <AnimatedNumber value={safeToSpendToday} currency={currency} />
           </div>
 
@@ -107,28 +107,28 @@ export const TiltHeroCard: React.FC<TiltHeroCardProps> = ({
           </svg>
         </div>
 
-        <div className="relative z-10 grid grid-cols-3 pt-3 border-t border-[#242424] text-xs">
+        <div className="relative z-10 grid grid-cols-3 pt-3 border-t border-neutral-200 dark:border-[#242424] text-xs">
           <div className="pr-2">
-            <div className="text-[#737373] font-mono text-[10px] uppercase tracking-wider">
+            <div className="text-neutral-500 dark:text-[#737373] font-mono text-[10px] uppercase tracking-wider">
               Budget Used
             </div>
-            <div className="font-semibold text-sm font-mono text-[#F5F5F5] mt-0.5">
+            <div className="font-semibold text-sm font-mono text-[#0A0A0A] dark:text-[#F5F5F5] mt-0.5">
               <AnimatedNumber value={budgetUsedPct} format="percent" />
             </div>
           </div>
-          <div className="px-3 border-l border-[#242424]">
-            <div className="text-[#737373] font-mono text-[10px] uppercase tracking-wider">
+          <div className="px-3 border-l border-neutral-200 dark:border-[#242424]">
+            <div className="text-neutral-500 dark:text-[#737373] font-mono text-[10px] uppercase tracking-wider">
               Days Left
             </div>
-            <div className="font-semibold text-sm font-mono text-[#F5F5F5] mt-0.5">
+            <div className="font-semibold text-sm font-mono text-[#0A0A0A] dark:text-[#F5F5F5] mt-0.5">
               <AnimatedNumber value={daysRemaining} format="integer" />
             </div>
           </div>
-          <div className="pl-3 border-l border-[#242424]">
-            <div className="text-[#737373] font-mono text-[10px] uppercase tracking-wider">
+          <div className="pl-3 border-l border-neutral-200 dark:border-[#242424]">
+            <div className="text-neutral-500 dark:text-[#737373] font-mono text-[10px] uppercase tracking-wider">
               Income
             </div>
-            <div className="font-semibold text-sm font-mono text-[#FF8C38] mt-0.5 truncate">
+            <div className="font-semibold text-sm font-mono text-[#FF5500] dark:text-[#FF8C38] mt-0.5 truncate">
               <AnimatedNumber value={totalIncome} currency={currency} />
             </div>
           </div>

@@ -112,13 +112,13 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
           <SpotlightCard className="p-6 flex items-center justify-between gap-4 min-h-[240px]">
             <div className="flex flex-col justify-between h-full space-y-4">
               <div>
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#737373]">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-[#737373]">
                   Month Spent
                 </span>
-                <div className="mt-1.5 text-3xl font-bold tracking-tight font-mono text-white">
+                <div className="mt-1.5 text-3xl font-bold tracking-tight font-mono text-[#0A0A0A] dark:text-white">
                   <AnimatedNumber value={summary.total_spent} currency={currency} />
                 </div>
-                <p className="mt-1 text-xs text-[#9A9A9A] font-mono tabular-nums">
+                <p className="mt-1 text-xs text-neutral-500 dark:text-[#9A9A9A] font-mono tabular-nums">
                   of {formatMoney(summary.total_budget, currency)} budget
                 </p>
               </div>
@@ -127,14 +127,14 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
                 <button
                   type="button"
                   onClick={onOpenBudgets}
-                  className="px-3.5 py-1.5 rounded-full bg-[#090909] border border-[#FF5500]/40 hover:border-[#FF5500] text-[#FF8C38] text-xs font-medium inline-flex items-center gap-1.5 transition"
+                  className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] dark:bg-[#090909] border border-[#FF5500]/40 hover:border-[#FF5500] text-[#FF5500] dark:text-[#FF8C38] text-xs font-medium inline-flex items-center gap-1.5 transition"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   Edit Budgets
                 </button>
-                <span className="px-2.5 py-1 rounded-full bg-[#141414] border border-[#242424] text-[11px] font-mono text-[#D4D4D4]">
+                <span className="px-2.5 py-1 rounded-full bg-[#F5F5F7] dark:bg-[#141414] border border-neutral-200 dark:border-[#242424] text-[11px] font-mono text-neutral-700 dark:text-[#D4D4D4]">
                   Net{" "}
-                  <strong className={summary.net_cashflow >= 0 ? "text-[#FF8C38]" : "text-[#9A9A9A]"}>
+                  <strong className={summary.net_cashflow >= 0 ? "text-[#FF5500] dark:text-[#FF8C38]" : "text-neutral-500 dark:text-[#9A9A9A]"}>
                     <AnimatedNumber value={summary.net_cashflow} currency={currency} />
                   </strong>
                 </span>
@@ -143,7 +143,7 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
 
             <div className="w-36 h-36 shrink-0">
               {ringData.length === 0 ? (
-                <div className="w-full h-full rounded-full border-[12px] border-[#242424] flex items-center justify-center text-[10px] text-[#737373]">
+                <div className="w-full h-full rounded-full border-[12px] border-neutral-200 dark:border-[#242424] flex items-center justify-center text-[10px] text-neutral-400 dark:text-[#737373]">
                   No data
                 </div>
               ) : (
@@ -182,7 +182,7 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
 
         {/* Middle Strip: Razor-Sharp #FF5500 Sub-Tabs */}
         <SpotlightCard className="p-5 space-y-4">
-          <div className="flex flex-wrap items-center gap-6 border-b border-[#242424] pb-2">
+          <div className="flex flex-wrap items-center gap-6 border-b border-neutral-200 dark:border-[#242424] pb-2">
             {(
               [
                 { id: "review", label: `Needs Review (${needsReviewQueue.length})` },
@@ -197,7 +197,9 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
                   type="button"
                   onClick={() => setSubTab(t.id)}
                   className={`relative pb-2 text-xs sm:text-sm font-semibold transition-colors ${
-                    active ? "text-white" : "text-[#737373] hover:text-[#D4D4D4]"
+                    active
+                      ? "text-[#0A0A0A] dark:text-white"
+                      : "text-neutral-500 dark:text-[#737373] hover:text-[#0A0A0A] dark:hover:text-[#D4D4D4]"
                   }`}
                 >
                   {t.label}
@@ -227,28 +229,28 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
               {transactions.slice(0, 8).map((tx) => (
                 <div
                   key={tx.id}
-                  className="rounded-2xl bg-[#0B0B0B]/90 border border-[#242424] hover:border-[#FF5500]/35 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 transition"
+                  className="rounded-2xl bg-[#F8F8FA] dark:bg-[#0B0B0B]/90 border border-neutral-200 dark:border-[#242424] hover:border-[#FF5500]/40 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 transition"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-white truncate">
+                      <span className="font-semibold text-sm text-[#0A0A0A] dark:text-white truncate">
                         {tx.clean_merchant}
                       </span>
-                      <span className="text-[11px] font-mono text-[#737373] tabular-nums">
+                      <span className="text-[11px] font-mono text-neutral-500 dark:text-[#737373] tabular-nums">
                         {tx.tx_date}
                       </span>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF8C38]">
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#FF5500]/10 dark:bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF5500] dark:text-[#FF8C38]">
                         {tx.category_name ?? "Uncategorized"}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#9A9A9A] mt-0.5 flex items-center gap-1 truncate">
-                      <Info className="w-3 h-3 shrink-0 text-[#737373]" />
+                    <div className="text-[11px] text-neutral-500 dark:text-[#9A9A9A] mt-0.5 flex items-center gap-1 truncate">
+                      <Info className="w-3 h-3 shrink-0 text-neutral-400 dark:text-[#737373]" />
                       <span className="truncate">{tx.explanation}</span>
                     </div>
                   </div>
                   <div
                     className={`text-sm font-mono font-semibold tabular-nums ${
-                      tx.direction === "credit" ? "text-[#FF8C38]" : "text-white"
+                      tx.direction === "credit" ? "text-[#FF5500] dark:text-[#FF8C38]" : "text-[#0A0A0A] dark:text-white"
                     }`}
                   >
                     {tx.direction === "credit" ? "+" : "-"}
@@ -281,36 +283,36 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
         {/* 1. Budget Pace Widget */}
         <SpotlightCard className="p-5 space-y-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#FF5500]/15 border border-[#FF5500]/35 text-[#FF8C38] font-mono font-bold text-sm flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#FF5500]/10 dark:bg-[#FF5500]/15 border border-[#FF5500]/30 dark:border-[#FF5500]/35 text-[#FF5500] dark:text-[#FF8C38] font-mono font-bold text-sm flex items-center justify-center shrink-0">
               <AnimatedNumber value={budgetUsedPct} format="percent" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-white">Budget Pace</h3>
-              <p className="text-xs font-mono text-[#9A9A9A] tabular-nums">
+              <h3 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">Budget Pace</h3>
+              <p className="text-xs font-mono text-neutral-500 dark:text-[#9A9A9A] tabular-nums">
                 Today · {elapsedPct}% of month elapsed
               </p>
             </div>
           </div>
 
-          <div className="relative h-2.5 w-full rounded-full bg-[#242424] overflow-visible">
+          <div className="relative h-2.5 w-full rounded-full bg-neutral-200 dark:bg-[#242424] overflow-visible">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#FF5500] to-[#FF8C38] shadow-[0_0_12px_rgba(255,85,0,0.45)] transition-all duration-500"
               style={{ width: `${Math.min(budgetUsedPct, 100)}%` }}
             />
             <div
-              className="absolute -top-1 -bottom-1 w-0.5 bg-white rounded-full shadow-[0_0_6px_#FFFFFF]"
+              className="absolute -top-1 -bottom-1 w-0.5 bg-[#0A0A0A] dark:bg-white rounded-full shadow-[0_0_6px_rgba(0,0,0,0.3)] dark:shadow-[0_0_6px_#FFFFFF]"
               style={{ left: `${Math.min(Math.max(elapsedPct, 3), 97)}%` }}
               title={`Today: ${elapsedPct}%`}
             />
           </div>
         </SpotlightCard>
 
-        {/* 2. Daily Spend Bars (Carbon normal, Glowing #FF5500 Peak) */}
+        {/* 2. Daily Spend Bars */}
         <SpotlightCard className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-white">Daily Spend Bars</h3>
-              <p className="text-xs text-[#9A9A9A]">Last 7 active days</p>
+              <h3 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">Daily Spend Bars</h3>
+              <p className="text-xs text-neutral-500 dark:text-[#9A9A9A]">Last 7 active days</p>
             </div>
             <TrendingUp className="w-4 h-4 text-[#FF5500]" />
           </div>
@@ -324,7 +326,7 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
               <path
                 d="M10,40 Q60,18 110,32 T200,22"
                 fill="none"
-                stroke="#525252"
+                stroke="#737373"
                 strokeWidth="1.2"
                 strokeDasharray="3 3"
               />
@@ -339,21 +341,21 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
                 <div
                   className={`w-full max-w-[22px] rounded-full transition-all duration-300 ${
                     d.isPeak
-                      ? "bg-gradient-to-t from-[#FF5500] to-[#FF8C38] shadow-[0_0_18px_rgba(255,85,0,0.6)]"
-                      : "bg-[#2A2A2A]"
+                      ? "bg-gradient-to-t from-[#FF5500] to-[#FF8C38] shadow-[0_0_18px_rgba(255,85,0,0.5)]"
+                      : "bg-neutral-200 dark:bg-[#2A2A2A]"
                   }`}
                   style={{ height: `${d.pct}%` }}
                 />
-                <span className="text-[10px] font-mono text-[#737373]">{d.label}</span>
+                <span className="text-[10px] font-mono text-neutral-500 dark:text-[#737373]">{d.label}</span>
               </div>
             ))}
           </div>
 
-          <div className="pt-3 border-t border-[#242424] flex items-center justify-between text-xs font-mono">
-            <span className="text-[#9A9A9A]">
-              Peak: <strong className="text-white tabular-nums">{formatMoney(peakDayAmount, currency)}</strong>
+          <div className="pt-3 border-t border-neutral-200 dark:border-[#242424] flex items-center justify-between text-xs font-mono">
+            <span className="text-neutral-500 dark:text-[#9A9A9A]">
+              Peak: <strong className="text-[#0A0A0A] dark:text-white tabular-nums">{formatMoney(peakDayAmount, currency)}</strong>
             </span>
-            <span className="text-[#9A9A9A] tabular-nums">
+            <span className="text-neutral-500 dark:text-[#9A9A9A] tabular-nums">
               Review: <strong className="text-[#FF5500]">{needsReviewQueue.length}</strong>
             </span>
           </div>
@@ -368,20 +370,20 @@ export const OverviewBento: React.FC<OverviewBentoProps> = ({
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="px-3 py-2 rounded-2xl bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF8C38] font-mono font-bold text-xs tabular-nums">
+                <div className="px-3 py-2 rounded-2xl bg-[#FF5500]/10 dark:bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF5500] dark:text-[#FF8C38] font-mono font-bold text-xs tabular-nums">
                   +15%
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-white">Quick Trim Projection</h3>
-                  <p className="text-xs font-mono text-[#9A9A9A]">
-                    Save <AnimatedNumber value={quickTrimMonthly} currency={currency} className="text-[#FF8C38] font-semibold" />/mo
+                  <h3 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">Quick Trim Projection</h3>
+                  <p className="text-xs font-mono text-neutral-500 dark:text-[#9A9A9A]">
+                    Save <AnimatedNumber value={quickTrimMonthly} currency={currency} className="text-[#FF5500] dark:text-[#FF8C38] font-semibold" />/mo
                   </p>
                 </div>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-[#737373]" />
+              <ArrowUpRight className="w-4 h-4 text-neutral-400 dark:text-[#737373]" />
             </div>
 
-            <div className="h-2 w-full rounded-full bg-[#242424] overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-neutral-200 dark:bg-[#242424] overflow-hidden">
               <div className="h-full w-3/5 rounded-full bg-gradient-to-r from-[#FF5500] to-[#FF8C38]" />
             </div>
           </button>

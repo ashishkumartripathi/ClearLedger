@@ -30,19 +30,19 @@ export const CalmAlertsFeed: React.FC<CalmAlertsFeedProps> = ({
   return (
     <SpotlightCard className="p-6 space-y-4">
       <div>
-        <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-          <span className="p-1.5 rounded-xl bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF5500]">
+        <h3 className="text-sm font-semibold text-[#0A0A0A] dark:text-white flex items-center gap-2">
+          <span className="p-1.5 rounded-xl bg-[#FF5500]/10 dark:bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF5500]">
             <ShieldAlert className="w-4 h-4" />
           </span>
           {title} ({unreadCount} unread)
         </h3>
-        <p className="text-[11px] text-[#737373] mt-1">
+        <p className="text-[11px] text-neutral-500 dark:text-[#737373] mt-1">
           Informational notice based on your own transaction history — not financial advice.
         </p>
       </div>
 
       {visible.length === 0 ? (
-        <div className="py-8 text-center text-xs text-[#737373]">
+        <div className="py-8 text-center text-xs text-neutral-400 dark:text-[#737373]">
           No unusual spending notices detected in your history.
         </div>
       ) : (
@@ -58,67 +58,67 @@ export const CalmAlertsFeed: React.FC<CalmAlertsFeedProps> = ({
                 key={a.id}
                 className={`rounded-2xl p-4 text-xs space-y-2.5 border transition ${
                   a.status === "unread"
-                    ? "bg-[#16100C] border-[#FF5500]/35"
-                    : "bg-[#0B0B0B]/70 border-[#242424] opacity-65"
+                    ? "bg-orange-50/70 dark:bg-[#16100C] border-[#FF5500]/35"
+                    : "bg-[#F8F8FA] dark:bg-[#0B0B0B]/70 border-neutral-200 dark:border-[#242424] opacity-70"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-white">
+                  <div className="flex items-center gap-2 font-semibold text-[#0A0A0A] dark:text-white">
                     <AlertTriangle className="w-3.5 h-3.5 text-[#FF5500]" />
                     <span>{a.clean_merchant}</span>
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF8C38] font-medium">
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#FF5500]/10 dark:bg-[#FF5500]/15 border border-[#FF5500]/30 text-[#FF5500] dark:text-[#FF8C38] font-medium">
                       {a.alert_type.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <span className="font-mono font-bold tabular-nums text-[#FF8C38]">
+                  <span className="font-mono font-bold tabular-nums text-[#FF5500] dark:text-[#FF8C38]">
                     {formatMoney(a.tx_amount, currency)}
                   </span>
                 </div>
 
                 {baseline > 0 && (
-                  <div className="space-y-1.5 text-[11px] text-[#9A9A9A]">
+                  <div className="space-y-1.5 text-[11px] text-neutral-600 dark:text-[#9A9A9A]">
                     <div className="flex items-center gap-2">
                       <span className="w-24 shrink-0">This Tx</span>
-                      <div className="flex-1 h-2 rounded-full bg-[#242424] overflow-hidden">
+                      <div className="flex-1 h-2 rounded-full bg-neutral-200 dark:bg-[#242424] overflow-hidden">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-[#FF5500] to-[#FF8C38]"
                           style={{ width: `${txPct}%` }}
                         />
                       </div>
-                      <span className="w-20 text-right font-mono tabular-nums font-semibold text-white">
+                      <span className="w-20 text-right font-mono tabular-nums font-semibold text-[#0A0A0A] dark:text-white">
                         {formatMoney(a.tx_amount, currency)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-24 shrink-0">Your Baseline</span>
-                      <div className="flex-1 h-2 rounded-full bg-[#242424] overflow-hidden">
+                      <div className="flex-1 h-2 rounded-full bg-neutral-200 dark:bg-[#242424] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#404040]"
+                          className="h-full rounded-full bg-neutral-400 dark:bg-[#404040]"
                           style={{ width: `${basePct}%` }}
                         />
                       </div>
-                      <span className="w-20 text-right font-mono tabular-nums text-[#9A9A9A]">
+                      <span className="w-20 text-right font-mono tabular-nums text-neutral-500 dark:text-[#9A9A9A]">
                         {formatMoney(baseline, currency)}
                       </span>
                     </div>
                   </div>
                 )}
 
-                <p className="text-[#D4D4D4] leading-relaxed">{a.message}</p>
+                <p className="text-neutral-700 dark:text-[#D4D4D4] leading-relaxed">{a.message}</p>
 
                 {a.status === "unread" && (
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => handleAlertStatus(a.id, "acknowledged")}
-                      className="px-3.5 py-1.5 rounded-full bg-[#FF5500] hover:bg-[#FF6B1A] text-black font-bold flex items-center gap-1 transition"
+                      className="px-3.5 py-1.5 rounded-full bg-[#FF5500] hover:bg-[#FF6B1A] text-white dark:text-black font-bold flex items-center gap-1 transition"
                     >
                       <Check className="w-3 h-3" /> Got it
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAlertStatus(a.id, "marked_normal")}
-                      className="px-3.5 py-1.5 rounded-full border border-[#242424] hover:border-[#FF5500]/50 text-[#D4D4D4] font-medium transition"
+                      className="px-3.5 py-1.5 rounded-full border border-neutral-200 dark:border-[#242424] hover:border-[#FF5500]/50 text-neutral-700 dark:text-[#D4D4D4] font-medium transition"
                     >
                       Normal for me
                     </button>
@@ -213,10 +213,10 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
       <SpotlightCard className="p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
               Tier-1 User Rules & ML Engine ({rules.length})
             </h3>
-            <p className="text-xs text-[#9A9A9A]">
+            <p className="text-xs text-neutral-500 dark:text-[#9A9A9A]">
               Deterministic rules evaluated before heuristics & calibrated ML
             </p>
           </div>
@@ -225,8 +225,8 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
               <span
                 className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold tabular-nums border ${
                   mlStatus.trained
-                    ? "bg-[#FF5500]/15 border-[#FF5500]/30 text-[#FF8C38]"
-                    : "bg-[#0E0E0E] border-[#242424] text-[#9A9A9A]"
+                    ? "bg-[#FF5500]/10 dark:bg-[#FF5500]/15 border-[#FF5500]/30 text-[#FF5500] dark:text-[#FF8C38]"
+                    : "bg-[#F5F5F7] dark:bg-[#0E0E0E] border-neutral-200 dark:border-[#242424] text-neutral-500 dark:text-[#9A9A9A]"
                 }`}
               >
                 {mlStatus.trained
@@ -238,7 +238,7 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
               type="button"
               onClick={handleReapply}
               disabled={reapplying}
-              className="px-3 py-1.5 rounded-full bg-[#0E0E0E] border border-[#242424] hover:border-[#FF5500] text-xs font-medium text-[#D4D4D4] flex items-center gap-1.5 transition"
+              className="px-3 py-1.5 rounded-full bg-[#F5F5F7] dark:bg-[#0E0E0E] border border-neutral-200 dark:border-[#242424] hover:border-[#FF5500] text-xs font-medium text-neutral-700 dark:text-[#D4D4D4] flex items-center gap-1.5 transition"
             >
               <RefreshCw className={`w-3.5 h-3.5 text-[#FF5500] ${reapplying ? "animate-spin" : ""}`} />
               Re-apply Rules
@@ -247,7 +247,7 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
               type="button"
               onClick={handleRetrain}
               disabled={retraining}
-              className="px-3 py-1.5 rounded-full bg-[#0E0E0E] border border-[#242424] hover:border-[#FF5500] text-xs font-medium text-[#D4D4D4] flex items-center gap-1.5 transition"
+              className="px-3 py-1.5 rounded-full bg-[#F5F5F7] dark:bg-[#0E0E0E] border border-neutral-200 dark:border-[#242424] hover:border-[#FF5500] text-xs font-medium text-neutral-700 dark:text-[#D4D4D4] flex items-center gap-1.5 transition"
             >
               <BrainCircuit className="w-3.5 h-3.5 text-[#FF5500]" />
               {retraining ? "Training..." : "Retrain ML"}
@@ -256,14 +256,14 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
         </div>
 
         {reapplyMsg && (
-          <div className="p-3 rounded-2xl bg-[#FF5500]/10 border border-[#FF5500]/30 text-[11px] font-medium text-[#FF8C38]">
+          <div className="p-3 rounded-2xl bg-[#FF5500]/10 border border-[#FF5500]/30 text-[11px] font-medium text-[#FF5500] dark:text-[#FF8C38]">
             {reapplyMsg}
           </div>
         )}
 
         {retrainInfo && (
-          <div className="p-3 rounded-2xl bg-[#141414] border border-[#2A2A2A] text-[11px] font-mono text-[#D4D4D4]">
-            ML status: <strong className="text-[#FF8C38]">{retrainInfo.status}</strong> ·{" "}
+          <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141414] border border-neutral-200 dark:border-[#2A2A2A] text-[11px] font-mono text-neutral-700 dark:text-[#D4D4D4]">
+            ML status: <strong className="text-[#FF5500] dark:text-[#FF8C38]">{retrainInfo.status}</strong> ·{" "}
             {retrainInfo.model_type} · {retrainInfo.samples_used} samples across{" "}
             {retrainInfo.classes_count} categories
           </div>
@@ -273,7 +273,7 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
           <select
             value={matchType}
             onChange={(e) => setMatchType(e.target.value as "contains" | "exact" | "regex")}
-            className="px-3 py-1.5 text-xs rounded-full border border-[#242424] bg-[#0B0B0B] text-[#D4D4D4] [color-scheme:dark]"
+            className="px-3 py-1.5 text-xs rounded-full border border-neutral-200 dark:border-[#242424] bg-[#F5F5F7] dark:bg-[#0B0B0B] text-neutral-700 dark:text-[#D4D4D4] dark:[color-scheme:dark]"
           >
             <option value="contains">Contains</option>
             <option value="exact">Exact</option>
@@ -284,12 +284,12 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             placeholder="Merchant pattern (e.g. blue tokai)"
-            className="flex-1 min-w-[140px] px-3 py-1.5 text-xs rounded-full border border-[#242424] bg-[#0B0B0B] text-white placeholder:text-[#737373] focus:outline-none focus:border-[#FF5500]"
+            className="flex-1 min-w-[140px] px-3 py-1.5 text-xs rounded-full border border-neutral-200 dark:border-[#242424] bg-[#F5F5F7] dark:bg-[#0B0B0B] text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-[#737373] focus:outline-none focus:border-[#FF5500]"
           />
           <select
             value={targetCatId}
             onChange={(e) => setTargetCatId(Number(e.target.value))}
-            className="px-3 py-1.5 text-xs rounded-full border border-[#242424] bg-[#0B0B0B] text-[#D4D4D4] [color-scheme:dark]"
+            className="px-3 py-1.5 text-xs rounded-full border border-neutral-200 dark:border-[#242424] bg-[#F5F5F7] dark:bg-[#0B0B0B] text-neutral-700 dark:text-[#D4D4D4] dark:[color-scheme:dark]"
           >
             {categories
               .filter((c) => c.slug !== "uncategorized")
@@ -301,7 +301,7 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
           </select>
           <button
             type="submit"
-            className="px-4 py-1.5 rounded-full bg-[#FF5500] hover:bg-[#FF6B1A] text-black text-xs font-bold flex items-center gap-1 transition"
+            className="px-4 py-1.5 rounded-full bg-[#FF5500] hover:bg-[#FF6B1A] text-white dark:text-black text-xs font-bold flex items-center gap-1 transition"
           >
             <Plus className="w-3.5 h-3.5" /> Add
           </button>
@@ -309,12 +309,12 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
 
         <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
           {rules.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#737373]">No custom rules yet.</div>
+            <div className="py-8 text-center text-xs text-neutral-400 dark:text-[#737373]">No custom rules yet.</div>
           ) : (
             rules.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#0B0B0B]/90 border border-[#242424] text-xs"
+                className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#F8F8FA] dark:bg-[#0B0B0B]/90 border border-neutral-200 dark:border-[#242424] text-xs"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <input
@@ -323,22 +323,22 @@ export const RulesAndAlertsPanel: React.FC<RulesAndAlertsPanelProps> = ({
                     onChange={() => handleToggleRule(r)}
                     className="accent-[#FF5500]"
                   />
-                  <span className="font-mono text-white truncate">
+                  <span className="font-mono text-[#0A0A0A] dark:text-white truncate">
                     [{r.match_type}] "{r.pattern}"
                   </span>
-                  <span className="text-[#737373]">→</span>
-                  <span className="font-semibold text-[#FF8C38]">
+                  <span className="text-neutral-400 dark:text-[#737373]">→</span>
+                  <span className="font-semibold text-[#FF5500] dark:text-[#FF8C38]">
                     {r.target_category_name}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[11px] font-mono text-[#737373] tabular-nums">
+                  <span className="text-[11px] font-mono text-neutral-500 dark:text-[#737373] tabular-nums">
                     {r.hit_count} hits
                   </span>
                   <button
                     type="button"
                     onClick={() => handleDeleteRule(r.id)}
-                    className="p-1 text-[#737373] hover:text-[#FF5500] rounded-full hover:bg-[#1E1E1E] transition"
+                    className="p-1 text-neutral-400 dark:text-[#737373] hover:text-[#FF5500] rounded-full hover:bg-neutral-200 dark:hover:bg-[#1E1E1E] transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

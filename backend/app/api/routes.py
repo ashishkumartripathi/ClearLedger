@@ -27,6 +27,8 @@ from app.schemas import (
     BudgetsPutRequest,
     BulkBudgetItemIn,
     CategoryOut,
+    ChatStatusOut,
+    ChatStatusRequest,
     CsvIngestResponse,
     CsvPreviewOut,
     CsvPreviewRow,
@@ -57,7 +59,7 @@ from app.services.analytics import (
     parse_month_str,
 )
 from app.services.anomaly import evaluate_transaction_anomalies
-from app.services.budget_chat import generate_budget_reply
+from app.services.budget_chat import generate_budget_reply, get_chat_status
 from app.services.categorizer import (
     categorize_transaction,
     get_ml_status,
@@ -884,7 +886,7 @@ def bulk_upsert_budgets(items: list[BulkBudgetItemIn], db: Session = Depends(get
 @router.post("/chat/budget", response_model=BudgetChatResponse)
 def chat_budget(payload: BudgetChatRequest, db: Session = Depends(get_db)):
     norm_month, _, _ = parse_month_str(payload.month)
-    history = [{"role": t.role, "content": t.content} for t in payload.history[-8:]]
+    history = [{"role": t.role, "content": t.content} for t in payload.history[-12:]]
     return generate_budget_reply(
         db=db,
         user_id=settings.default_user_id,
@@ -895,6 +897,11 @@ def chat_budget(payload: BudgetChatRequest, db: Session = Depends(get_db)):
         api_key=payload.api_key,
         model=payload.model,
     )
+
+
+@router.post("/chat/status", response_model=ChatStatusOut)
+def chat_status(payload: ChatStatusRequest):
+    return get_chat_status(provider=payload.provider, api_key=payload.api_key)
 
 
 # --- Analytics ---

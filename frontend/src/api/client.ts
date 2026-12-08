@@ -4,6 +4,7 @@ import type {
   Budget,
   BudgetChatResponse,
   Category,
+  ChatStatusResponse,
   ChatTurn,
   CsvIngestResponse,
   CsvPreviewResponse,
@@ -11,6 +12,7 @@ import type {
   HeatmapResponse,
   ImportBatch,
   MlStatusResponse,
+  ProviderChoice,
   QuickEntryParsed,
   ReapplyRulesResponse,
   RecurringBillsResponse,
@@ -72,13 +74,18 @@ export const api = {
     message: string;
     month: string;
     history: ChatTurn[];
-    provider: "auto" | "local" | "gemini" | "openai" | "ollama";
+    provider: ProviderChoice;
     api_key?: string | null;
     model?: string | null;
   }) =>
     request<BudgetChatResponse>("/chat/budget", {
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+  chatStatus: (payload?: { provider?: ProviderChoice; api_key?: string | null }) =>
+    request<ChatStatusResponse>("/chat/status", {
+      method: "POST",
+      body: JSON.stringify({ provider: payload?.provider ?? "auto", api_key: payload?.api_key ?? null }),
     }),
 
   getSummary: (month: string) =>

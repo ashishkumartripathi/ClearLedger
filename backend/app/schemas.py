@@ -317,8 +317,8 @@ class ChatTurn(BaseModel):
 class BudgetChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
     month: Optional[str] = None
-    history: list[ChatTurn] = Field(default_factory=list, max_length=8)
-    provider: Literal["auto", "local", "gemini", "openai", "ollama"] = "auto"
+    history: list[ChatTurn] = Field(default_factory=list, max_length=12)
+    provider: Literal["auto", "local", "gemini", "groq", "openai", "openrouter", "ollama"] = "auto"
     api_key: Optional[str] = None
     model: Optional[str] = None
 
@@ -334,9 +334,21 @@ class ProposedBudgetItem(BaseModel):
 class BudgetChatResponse(BaseModel):
     reply: str
     engine_used: str
+    needs_ai_setup: bool = False
     proposed_budgets: list[ProposedBudgetItem] = Field(default_factory=list)
     follow_up_prompts: list[str] = Field(default_factory=list)
     disclaimer: str
+
+
+class ChatStatusRequest(BaseModel):
+    provider: Literal["auto", "local", "gemini", "groq", "openai", "openrouter", "ollama"] = "auto"
+    api_key: Optional[str] = None
+
+
+class ChatStatusOut(BaseModel):
+    active_provider: str
+    ai_connected: bool
+    available_providers: list[str]
 
 
 class BulkBudgetItemIn(BaseModel):

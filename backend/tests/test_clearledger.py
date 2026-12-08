@@ -616,3 +616,76 @@ def test_budget_chat_local_bulk_apply_and_llm_fallback(client: TestClient, monke
     d_fb = r_fb.json()
     assert d_fb["engine_used"] == "local_planner"
     assert "local smart planner" in d_fb["reply"].lower()
+
+
+def test_budget_chat_ps5_regression_status_and_multi_provider_ani(client: TestClient, monkeypatch):
+    seed = client.post("/api/v1/demo/seed")
+    assert seed.status_code == 200
+    active_month = seed.json()["active_month"]
+
+    # 1. PS5 regression: never extract '5' from 'PS5' as ₹5.00 savings target, and flag needs_ai_setup when offline
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setattr("app.services.budget_chat._check_ollama_available", lambda: None)
+
+    r_ps5 = client.post(
+        "/api/v1/chat/budget",
+        json={
+            "message": "I want to buy a PS5, how should I save so that it doesn't affect my normal life?",
+            "month": active_month,
+            "provider": "auto",
+        },
+    )
+    assert r_ps5.status_code == 200
+    d_ps5 = r_ps5.json()
+    assert d_ps5["engine_used"] == "local_planner"
+    assert d_ps5["needs_ai_setup"] is True
+    assert "5.00" not in d_ps5["reply"]
+
+    # 2. Chat status endpoint (offline when no keys/ollama, connected when key provided)
+    st_off = client.post("/api/v1/chat/status", json={"provider": "auto"})
+    assert st_off.status_code == 200
+    assert st_off.json()["ai_connected"] is False
+    assert st_off.json()["active_provider"] == "local_planner"
+
+    st_on = client.post(
+        "/api/v1/chat/status",
+        json={"provider": "groq", "api_key": "gsk_test_key"},
+    )
+    assert st_on.status_code == 200
+    assert st_on.json()["ai_connected"] is True
+    assert st_on.json()["active_provider"] == "groq"
+
+    # 3. Mocked multi-provider ANI routing (gemini, groq, ollama)
+    captured_providers: list[str] = []
+
+    def _fake_llm(engine: str, *_args, **_kwargs):
+        captured_providers.append(engine)
+        return {
+            "reply": f"Mocked {engine} ANI advice for your goal.",
+            "proposed_budgets": [],
+            "follow_up_prompts": ["Check my 3-month trend"],
+        }
+
+    monkeypatch.setattr("app.services.budget_chat._call_external_llm", _fake_llm)
+    monkeypatch.setattr("app.services.budget_chat._check_ollama_available", lambda: "llama3.2")
+
+    for prov, key in (("gemini", "gem-key"), ("groq", "groq-key"), ("ollama", None)):
+        r_ani = client.post(
+            "/api/v1/chat/budget",
+            json={
+                "message": "How do I afford a PS5 without hurting my essentials?",
+                "month": active_month,
+                "provider": prov,
+                "api_key": key,
+            },
+        )
+        assert r_ani.status_code == 200
+        d_ani = r_ani.json()
+        assert d_ani["engine_used"] == prov
+        assert d_ani["needs_ai_setup"] is False
+        assert prov in d_ani["reply"]
+
+    assert captured_providers == ["gemini", "groq", "ollama"]

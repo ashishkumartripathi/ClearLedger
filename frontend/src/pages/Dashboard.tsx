@@ -46,6 +46,19 @@ interface DashboardProps {
 export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [month, setMonth] = useState<string>(currentYearMonth);
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    const saved = localStorage.getItem("clearledger_theme");
+    return saved === "light" ? "light" : "dark";
+  });
+  const isDark = theme === "dark";
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      localStorage.setItem("clearledger_theme", next);
+      return next;
+    });
+  };
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
@@ -155,34 +168,40 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const unreadAlertsCount = summary?.unread_alerts_count ?? 0;
 
   return (
-    <div className="relative min-h-screen flex bg-[#050505] text-[#F5F5F5]">
-      {/* Carbon Micro-Dot Architectural Grid + Top-Left Ambient Solar Orange Glow */}
-      <div
-        className="pointer-events-none fixed inset-0 -z-10"
-        style={{
-          backgroundImage:
-            "radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-      <div
-        className="pointer-events-none fixed -top-32 -left-32 w-[620px] h-[620px] rounded-full blur-3xl -z-10"
-        style={{
-          background: "radial-gradient(circle, rgba(255, 85, 0, 0.07) 0%, transparent 70%)",
-        }}
-      />
+    <div className={isDark ? "dark" : ""}>
+      <div className="relative min-h-screen flex bg-[#F5F5F7] dark:bg-[#050505] text-[#0A0A0A] dark:text-[#F5F5F5] transition-colors duration-200">
+        {/* Micro-Dot Architectural Grid + Top-Left Ambient Solar Orange Glow */}
+        <div
+          className="pointer-events-none fixed inset-0 -z-10"
+          style={{
+            backgroundImage: isDark
+              ? "radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px)"
+              : "radial-gradient(rgba(10, 10, 10, 0.07) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div
+          className="pointer-events-none fixed -top-32 -left-32 w-[620px] h-[620px] rounded-full blur-3xl -z-10"
+          style={{
+            background: isDark
+              ? "radial-gradient(circle, rgba(255, 85, 0, 0.07) 0%, transparent 70%)"
+              : "radial-gradient(circle, rgba(255, 85, 0, 0.06) 0%, transparent 70%)",
+          }}
+        />
 
-      {/* Slim Obsidian Left Sidebar */}
-      <SidebarRail
-        activeTab={activeTab}
-        onChange={setActiveTab}
-        needsReviewCount={needsReviewCount}
-        unreadAlertsCount={unreadAlertsCount}
-        onSeedDemo={handleSeedDemo}
-        onResetDemo={handleResetDemo}
-        busyDemo={busyDemo}
-        onNavigateHome={onNavigate ? () => onNavigate("/") : undefined}
-      />
+        {/* Slim Left Sidebar */}
+        <SidebarRail
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          needsReviewCount={needsReviewCount}
+          unreadAlertsCount={unreadAlertsCount}
+          onSeedDemo={handleSeedDemo}
+          onResetDemo={handleResetDemo}
+          busyDemo={busyDemo}
+          onNavigateHome={onNavigate ? () => onNavigate("/") : undefined}
+          isDark={isDark}
+          onToggleTheme={handleToggleTheme}
+        />
 
       {/* Main Fluid Workspace */}
       <div className="flex-1 min-w-0 px-4 sm:px-8 pb-24 md:pb-12 max-w-[1440px] mx-auto space-y-6">
@@ -199,8 +218,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           activeTab={activeTab}
         />
 
-        {loadError && (
-          <div className="carbon-card border-[#FF5500]/40 bg-[#1A110C] p-3.5 text-xs text-[#FF8C38] font-medium">
+          {loadError && (
+          <div className="carbon-card border-[#FF5500]/40 bg-orange-50 dark:bg-[#1A110C] p-3.5 text-xs text-[#FF5500] dark:text-[#FF8C38] font-medium">
             Backend connection issue: {loadError}
           </div>
         )}
@@ -243,6 +262,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 recurring={recurring}
                 selectedCategoryId={selectedCategoryId}
                 onSelectCategory={handleCategoryBarSelect}
+                isDark={isDark}
               />
             </motion.div>
           )}
@@ -323,6 +343,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         currency={currency}
         onBudgetsApplied={() => void refreshAll()}
       />
+      </div>
     </div>
   );
 };
