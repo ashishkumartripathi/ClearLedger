@@ -554,3 +554,65 @@ def test_api_404_not_spa_html_and_all_dashboard_endpoints(client: TestClient):
         assert r.status_code == 200, f"{ep} returned {r.status_code}: {r.text}"
         assert "application/json" in r.headers.get("content-type", ""), f"{ep} returned non-JSON"
         _ = r.json()
+
+
+def test_budget_chat_local_bulk_apply_and_llm_fallback(client: TestClient, monkeypatch):
+    seed = client.post("/api/v1/demo/seed")
+    assert seed.status_code == 200
+    active_month = seed.json()["active_month"]
+
+    # 1. 50/30/20 Budget Plan in local mode
+    r_503020 = client.post(
+        "/api/v1/chat/budget",
+        json={"message": "Build a 50/30/20 budget", "month": active_month, "provider": "local"},
+    )
+    assert r_503020.status_code == 200
+    d1 = r_503020.json()
+    assert d1["engine_used"] == "local_planner"
+    assert len(d1["proposed_budgets"]) >= 5
+    assert "₹" in d1["reply"]
+    assert "not financial advice" in d1["disclaimer"].lower()
+
+    # 2. Savings Target Planner
+    r_save = client.post(
+        "/api/v1/chat/budget",
+        json={"message": "How can I save 5000?", "month": active_month, "provider": "local"},
+    )
+    assert r_save.status_code == 200
+    d2 = r_save.json()
+    assert d2["engine_used"] == "local_planner"
+    assert len(d2["proposed_budgets"]) >= 1
+    assert "5,000" in d2["reply"]
+
+    # 3. Bulk apply proposed budgets and verify reflected in analytics summary
+    bulk_payload = [
+        {"category_id": p["category_id"], "monthly_limit": p["suggested_limit"]}
+        for p in d2["proposed_budgets"]
+    ]
+    r_bulk = client.post("/api/v1/budgets/bulk", json=bulk_payload)
+    assert r_bulk.status_code == 200
+    updated_map = {b["category_id"]: b["monthly_limit"] for b in r_bulk.json()}
+    for item in bulk_payload:
+        assert updated_map[item["category_id"]] == item["monthly_limit"]
+
+    summary = client.get(f"/api/v1/analytics/summary?month={active_month}").json()
+    assert summary["total_budget"] > 0
+
+    # 4. Mocked external LLM failure -> graceful fallback to local_planner
+    def _boom(*_args, **_kwargs):
+        raise RuntimeError("Simulated LLM timeout")
+
+    monkeypatch.setattr("app.services.budget_chat._call_external_llm", _boom)
+    r_fb = client.post(
+        "/api/v1/chat/budget",
+        json={
+            "message": "Check my budget pace",
+            "month": active_month,
+            "provider": "gemini",
+            "api_key": "fake-key-for-test",
+        },
+    )
+    assert r_fb.status_code == 200
+    d_fb = r_fb.json()
+    assert d_fb["engine_used"] == "local_planner"
+    assert "local smart planner" in d_fb["reply"].lower()

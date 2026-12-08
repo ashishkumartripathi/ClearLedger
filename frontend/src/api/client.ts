@@ -2,7 +2,9 @@ import type {
   AnalyticsSummary,
   AnomalyAlert,
   Budget,
+  BudgetChatResponse,
   Category,
+  ChatTurn,
   CsvIngestResponse,
   CsvPreviewResponse,
   DemoSeedResponse,
@@ -60,6 +62,23 @@ export const api = {
     request<Budget[]>("/budgets", {
       method: "PUT",
       body: JSON.stringify({ budgets }),
+    }),
+  bulkBudgets: (items: { category_id: number; monthly_limit: number }[]) =>
+    request<Budget[]>("/budgets/bulk", {
+      method: "POST",
+      body: JSON.stringify(items),
+    }),
+  chatBudget: (payload: {
+    message: string;
+    month: string;
+    history: ChatTurn[];
+    provider: "auto" | "local" | "gemini" | "openai" | "ollama";
+    api_key?: string | null;
+    model?: string | null;
+  }) =>
+    request<BudgetChatResponse>("/chat/budget", {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 
   getSummary: (month: string) =>

@@ -222,6 +222,27 @@ export interface RecurringBillsResponse {
   monthly_commitment_total: number;
 }
 
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ProposedBudgetItem {
+  category_id: number;
+  category_name: string;
+  current_limit: number | null;
+  suggested_limit: number;
+  reason: string;
+}
+
+export interface BudgetChatResponse {
+  reply: string;
+  engine_used: string;
+  proposed_budgets: ProposedBudgetItem[];
+  follow_up_prompts: string[];
+  disclaimer: string;
+}
+
 export interface DemoSeedResponse {
   transactions_inserted: number;
   budgets_created: number;

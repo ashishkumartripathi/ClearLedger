@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { api } from "../api/client";
 import { AnalyticsSection } from "../components/AnalyticsSection";
+import { BudgetChatWidget } from "../components/BudgetChatWidget";
 import { BudgetsModal } from "../components/BudgetsModal";
 import { CommandBar } from "../components/CommandBar";
 import { CsvImportPanel } from "../components/CsvImportPanel";
@@ -316,6 +317,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onCreated={() => void refreshAll()}
         />
       )}
+
+      <BudgetChatWidget
+        month={month}
+        currency={currency}
+        onBudgetsApplied={() => void refreshAll()}
+      />
     </div>
   );
 };

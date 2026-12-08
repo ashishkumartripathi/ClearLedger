@@ -21,8 +21,11 @@ from app.schemas import (
     AlertStatusPatch,
     AnalyticsSummaryOut,
     AnomalyAlertOut,
+    BudgetChatRequest,
+    BudgetChatResponse,
     BudgetOut,
     BudgetsPutRequest,
+    BulkBudgetItemIn,
     CategoryOut,
     CsvIngestResponse,
     CsvPreviewOut,
@@ -54,6 +57,7 @@ from app.services.analytics import (
     parse_month_str,
 )
 from app.services.anomaly import evaluate_transaction_anomalies
+from app.services.budget_chat import generate_budget_reply
 from app.services.categorizer import (
     categorize_transaction,
     get_ml_status,
@@ -844,6 +848,53 @@ def upsert_budgets(payload: BudgetsPutRequest, db: Session = Depends(get_db)):
             )
     db.commit()
     return list_budgets(db)
+
+
+@router.post("/budgets/bulk", response_model=list[BudgetOut])
+def bulk_upsert_budgets(items: list[BulkBudgetItemIn], db: Session = Depends(get_db)):
+    user_id = settings.default_user_id
+    for item in items:
+        cat = db.get(Category, item.category_id)
+        if not cat:
+            raise HTTPException(status_code=404, detail=f"Category {item.category_id} not found")
+        existing = (
+            db.query(Budget)
+            .filter(Budget.user_id == user_id, Budget.category_id == item.category_id)
+            .first()
+        )
+        if existing:
+            existing.monthly_limit = item.monthly_limit
+        else:
+            db.add(
+                Budget(
+                    user_id=user_id,
+                    category_id=item.category_id,
+                    monthly_limit=item.monthly_limit,
+                    warn_pct=0.75,
+                    alert_pct=0.90,
+                    rollover_enabled=False,
+                )
+            )
+    db.commit()
+    return list_budgets(db)
+
+
+# --- AI Budget Planner Chatbot ---
+
+@router.post("/chat/budget", response_model=BudgetChatResponse)
+def chat_budget(payload: BudgetChatRequest, db: Session = Depends(get_db)):
+    norm_month, _, _ = parse_month_str(payload.month)
+    history = [{"role": t.role, "content": t.content} for t in payload.history[-8:]]
+    return generate_budget_reply(
+        db=db,
+        user_id=settings.default_user_id,
+        message=payload.message,
+        month=norm_month,
+        history=history,
+        provider=payload.provider,
+        api_key=payload.api_key,
+        model=payload.model,
+    )
 
 
 # --- Analytics ---
